@@ -77,6 +77,12 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   same side at the same framing; look at the two together. Three detail passes judged on whole-gun views missed a grip
   raked 30 degrees wrong, a receiver rear 2 cm too deep and a trigger-guard leg 2 cm too far back. Get shapes right
   before adding detail. A crop with a pixel ruler drawn on it gives the outline points directly.
+- **A side overlay proves only the side outline.** quill-rifle's forend matched its side photo within 2 mm and was still
+  wrong: the outline had been pushed straight across into a slab, and the real part has a grooved, swelled underside.
+  When one part "isn't right", find it sold alone (airsoft spare handguards and grips are photographed off the gun),
+  render yours alone at the same angle beside it, trace both end outlines, sketch the cross-section, and show the user
+  the differences **before** building. Shops often show the part upside down (the thin wall round the bore is the top).
+  Those photos are for looking only.
 - **Trace from the sharpest photo, not the one you anchored on.** Keep the clean side cut-out for scale, then register a
   full-size original to it with a similarity transform fitted to a few shared features (`out = a * (x + iy) + b` with
   complex `a`, `b`; 0.69 px rms) and trace small parts at 8x from the original.
