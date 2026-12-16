@@ -46,7 +46,7 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
 ```
 
 - `weapdump <out> meta` dumps the weapon metas; `list <pattern>` finds archives; `ydr w_ar_assaultrifle`, `ytd`, `ycd
-  weapons@rifle@hi@assault_rifle`, `rel` (audio dat files), `awc` (sound banks) dump to XML. `file <ydr|ytd|ycd> <path>`
+  weapons@rifle@hi@assault_rifle`, `rel` (audio dat files), `awc` (sound banks) dump to XML. `file <path>...` (no type word; the extension decides)
   reads back a **local** file: use it on your own export to prove the bones, shader and textures are what you meant.
 - `scripts/weapinfo.py file.ydr.xml [--bones] [--params]` summarises a ydr dump (bbox, shader and textures, bones with
   tags and flags, tris, collision).
@@ -95,7 +95,8 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
   20 degrees, split into convex and concave. A texel's distance to the nearest (a KD-tree) gives bare metal on outside
   corners and grime in inside ones. Keep the wear band about 1 mm and gate it with a slow noise (under 100 cycles per
   metre) so it comes in stretches. A wide band, or a bare/not-bare switch dithered at texel size, looks like peeling
-  paint.
+  paint. At 2,200 px/m that band is only two texels, so ramp towards bare metal part way (about 65%) rather than
+  switching to it: hard chips show as square blocks.
 - **Palette shader and wear:** to show bare steel in every tint, move the worn texel's diffuse alpha to a "bare metal"
   palette column. Stain patches in wood and painted markings are extra columns the same way.
 - **Palette column order matters.** Mipmaps average the diffuse alpha, so where two materials meet (or wear sits on
