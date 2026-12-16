@@ -81,8 +81,13 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   wrong: the outline had been pushed straight across into a slab, and the real part has a grooved, swelled underside.
   When one part "isn't right", find it sold alone (airsoft spare handguards and grips are photographed off the gun),
   render yours alone at the same angle beside it, trace both end outlines, sketch the cross-section, and show the user
-  the differences **before** building. Shops often show the part upside down (the thin wall round the bore is the top).
-  Those photos are for looking only.
+  the differences **before** building. Those photos are for looking only.
+- **Fix which way up a lone part is from the real gun, before measuring it.** Shops shoot parts in any orientation.
+  quill-rifle read one as upside down, fitted a camera to it with small residuals, and built the whole cross-section
+  inverted: a fit converges either way up, so residuals prove nothing. Find one feature of the part on a photo of the
+  complete rifle (brighten the crop; a hollow or ridge shows as a shaded line) and name top and bottom from that.
+- **A side photo shot from above lifts the near face against centre-line parts** (a forend corner sits 23 mm nearer the
+  camera than the barrel's outline), by about 10 mm. Do not take heights over the barrel from one tilted photo.
 - **Trace from the sharpest photo, not the one you anchored on.** Keep the clean side cut-out for scale, then register a
   full-size original to it with a similarity transform fitted to a few shared features (`out = a * (x + iy) + b` with
   complex `a`, `b`; 0.69 px rms) and trace small parts at 8x from the original.
