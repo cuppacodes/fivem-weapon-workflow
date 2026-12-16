@@ -89,7 +89,8 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
 - **A stamped receiver cover is not a box:** loft an arch cross-section along a traced top line, rounder or flatter per
   side. It is usually tighter and rounder than it looks in a side photo.
 - **Nothing may float.** Assert that each lug, notch and pin overlaps the part it sits on, and check no added detail
-  lands on top of another (a pin head on a sight dot, a forend running into the barrel collar).
+  lands on top of another (a pin head on a sight dot, a forend running into the barrel collar). A part added on one
+  side (a swivel ring) must not peek past the outline in the other side's view unless the photo shows it there.
 - A mark painted on a UV island that both sides share shows on both. Make a one-sided mark a small piece of geometry.
 - Wikimedia Commons answers bulk downloads with HTTP 429: ask for its thumbnail sizes, pause between files, and wait
   when it refuses.
