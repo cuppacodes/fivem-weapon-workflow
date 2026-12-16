@@ -71,6 +71,19 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   modelled at the wrong end. Crop and enlarge the parts (magazine, sights, optic, trigger group) before modelling them:
   rib patterns, screws, levers and lens caps only show at that size.
 
+- **Compare one area at a time.** Crop the trace photo round the grip, receiver or stock and render the model from the
+  same side at the same framing; look at the two together. Three detail passes judged on whole-gun views missed a grip
+  raked 30 degrees wrong, a receiver rear 2 cm too deep and a trigger-guard leg 2 cm too far back. Get shapes right
+  before adding detail. A crop with a pixel ruler drawn on it gives the outline points directly.
+- **Pistol grips are thicker than the stock.** Scale the extruded stock's width up round the grip (quill-rifle: 16%,
+  fading out) and move the pins out with it.
+- **Laminated wood:** light and dark ply bands only where the surface turns (the rounded rims), running parallel to every
+  outline; flat sides are one veneer. Any per-ply term that also reaches the flat side breaks into a seam where the width
+  changes. A red dye line where the rim starts to round reads very well.
+- **A thin raised plate with a small bevel draws a white line** along its whole edge under hard light. If the plate adds
+  under a millimetre, make it an engraved seam instead.
+- **Painted lettering:** blend colour and palette column by coverage (the palette ramp makes that safe), do not threshold.
+
 ### Texture layers that turn a clean model into a used gun
 
 Paint per texel from the mesh (position, normal, part id), then stack these on the material recipes:
