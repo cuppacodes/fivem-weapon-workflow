@@ -34,7 +34,15 @@ Built in quill-rifle, **not checked in game**:
   for wood and its stain), so bare metal, dirt and stamped marks show through. Compute the pattern from the position on
   the gun so it runs across parts.
 - Export the same blend again per skin as `<model>_<skin>` (+ `_hi`) with its own texture set. Each skin adds every
-  painted model's textures again: check the resource size.
+  painted model's textures again: check the resource size (quill-rifle: about 17 MB per skin over both generations).
+
+**How many attachments fit** (read from the game's weapon metas, Dec 2026; none of it pushed to its limit in game):
+- At most **7 attach points** on any vanilla weapon (Mk2 rifles use all 7), and **11 parts on one point** (their camos).
+  The YimMenu Weapon-Editor docs say not to go past 12 per bone. Only one part per point is on the gun at once.
+- A vanilla skin swaps at most 7 parts (`ExtraComponents`); more is untried.
+- `CWeaponComponentInfo` pool: FiveM allows `increase_pool_size` up to 2048.
+- Shaders that exist for the odd parts: `weapon_normal_spec_cutout_palette.sps` (tintable netting / wraps as a cheap
+  cut-out shell), `weapon_emissivestrong_alpha.sps` (lit reticles).
 
 ## Order of work
 
