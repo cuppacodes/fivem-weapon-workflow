@@ -84,7 +84,8 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   changes. A red dye line where the rim starts to round reads very well.
 - **A thin raised plate with a small bevel draws a white line** along its whole edge under hard light. If the plate adds
   under a millimetre, make it an engraved seam instead.
-- **Painted lettering:** blend colour and palette column by coverage (the palette ramp makes that safe), do not threshold.
+- **Painted lettering:** blend the grey by coverage, but switch the palette column hard (at half coverage). A blended
+  column passes through whatever columns lie between (bare metal, rubber) and shows as pale 4x4 blocks round each letter.
 
 ### Texture layers that turn a clean model into a used gun
 
@@ -100,7 +101,8 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 - **Palette column order matters.** Mipmaps average the diffuse alpha, so where two materials meet (or wear sits on
   metal) distant texels land on the columns **between** them. Put materials that touch in neighbouring columns (wood
   stain, wood, painted metal, steel, bare metal) and fill the palette as linear ramps between column centres, not hard
-  blocks: the average is then a mix of the two, not a third material's colour. A ramp also lets a stain blend. This is
+  blocks: the average is then a mix of the two, not a third material's colour. A ramp also lets a stain blend. When you
+  write the mips yourself, resize alpha with nearest (and apart from RGB: an RGBA resize premultiplies by it). This is
   reasoning from how mips work, previewed with the compressed texture; not checked in game.
 - **Preview from the file you ship.** Render the preview from the written compressed DDS, not from the arrays in memory:
   block compression and alpha-to-column rounding errors only show there.
@@ -111,6 +113,30 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 - **Surface grain scales** (cycles per metre of the noise, and depth): hammer paint about 1350 and under 0.04 mm,
   moulded stipple about 1250 and under 0.08 mm. Coarser or deeper reads as rock or asphalt.
 - Mottling (three noise scales, around 15 percent) and a fine speckle in the spec map: no real surface is one tone.
+- **Use CC0 photo scans, not noise, for grain, scratches and grime** (Poly Haven, ambientCG; record each in a
+  `SOURCES.md`). Sample them per texel by planar projection, prefiltered to the atlas density. Turn scratch scans off
+  level: dead level lines a texel wide render as dashes.
+- **Dirt on black metal is pale.** Darkening it cannot be seen, and the grey map has no headroom to lighten it. Move the
+  alpha part of the way to the bare-metal column in inside corners and turn the spec down (matte = dust, shiny = wear).
+
+### The 1024 atlas (measured on quill-rifle, `blender/uvs.py`)
+
+- One island per part and facing direction, packed by the **real outline** (bitmask packer, 90 degree turns), mirrored
+  halves sharing one island (not parts with one-sided lettering).
+- Leave out what cannot be seen. Test visibility with rays long enough to clear the gun (0.6 m): a 2 cm test calls the
+  inside of a suppressor visible and it takes atlas space.
+- **Surfaces lying one behind another in one projection need separate islands**, and the rasteriser needs a depth test
+  (outermost wins, shared parts always painted from one side). Without this, 10% of the visible rifle showed another
+  surface's paint: blotches that read as bad art but were a bug.
+- **Check it in the build:** sample points on the visible triangles, read the position the texel was painted for, fail
+  above 2% mismatch. Nothing like this shows on a whole-gun render.
+- **Compress with `scripts/bc.py`**, not Pillow: Pillow's DXT encoder was off by up to 39 grey levels and 21 in alpha.
+- Result: 2,200 px/m on the rifle at 1024. Vanilla rifles measure 2,600 to 2,900 px/m.
+- Cast AO with your own rays from the texel positions (no Cycles bake: mirrored and packed-over faces fight).
+- **Judge by crops.** Render one area close up, before and after, and compare numbers against vanilla. Whole-gun renders
+  hid all of the above.
+- Still missing in quill-rifle: a high-to-low normal bake for small detail (the `blender` skill's
+  `references/pbr-texturing.md`).
 
 ### What Rockstar spends (measured: Mk2 sniper and carbine, weapdump)
 
