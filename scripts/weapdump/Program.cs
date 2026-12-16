@@ -8,7 +8,7 @@
 //        weapdump <outdir> rel <text>          audio .rel files (dat151 / dat54 / dat10) whose PATH contains text (use a path piece to pick one), as XML
 //        weapdump <outdir> awc <text>          audio containers (.awc) whose path contains text: stream names, rate, samples
 //        weapdump <outdir> file <path>...      local .yft / .ydr / .ytd / .ycd / .rel / .awc as XML (gen8 only: gen9 does not load)
-// GTA path from env GTA5_DIR: the LEGACY GTA V install (CodeWalker reads gen8). Dumps are Rockstar's data: keep them out of repos.
+// GTA path from env GTA5_DIR: the legacy install, or the Enhanced one (read as gen9). Dumps are Rockstar's data: keep them out of repos.
 using CodeWalker.GameFiles;
 using System.Text;
 
@@ -30,10 +30,11 @@ if (mode == "file") {
     return;
 }
 
-var gta = Environment.GetEnvironmentVariable("GTA5_DIR") ?? throw new Exception("set GTA5_DIR to the (legacy) GTA V install folder");
-GTA5Keys.LoadFromPath(gta, false, null);
+var gta = Environment.GetEnvironmentVariable("GTA5_DIR") ?? throw new Exception("set GTA5_DIR to a GTA V install folder");
+var gen9 = File.Exists(Path.Combine(gta, "GTA5_Enhanced.exe"));
+GTA5Keys.LoadFromPath(gta, gen9, null);
 var m = new RpfManager();
-m.Init(gta, false, s => { }, s => Console.Error.WriteLine(s), false, true);
+m.Init(gta, gen9, s => { }, s => Console.Error.WriteLine(s), false, true);
 foreach (var s in rest) JenkIndex.Ensure(s);
 foreach (var s in new[] { "weapon_normal_spec_cutout_palette", "weapon_normal_spec_detail_palette", "weapon_normal_spec_palette", "weapon_normal_spec_tnt", "weapon_emissivestrong_alpha", "weapon_emissive_tnt", "weapon_normal_spec_alpha", "weapon_normal_spec_cutout_palette_tnt", "weapon_normal_detail_palette_tnt", "weapon_normal_spec_detail_tnt" }) JenkIndex.Ensure(s);
 

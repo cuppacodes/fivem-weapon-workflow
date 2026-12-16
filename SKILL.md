@@ -65,7 +65,7 @@ Build the dumper once (a local CodeWalker clone is needed: it has no licence, ne
 
 ```
 dotnet build scripts/weapdump -c Release -p:CodeWalkerDir=<CodeWalker clone>      # .NET 8 SDK
-GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|ycd|rel|awc|file ...
+GTA5_DIR=<GTA V folder, legacy or Enhanced> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|ycd|rel|awc|file ...
 ```
 
 - `weapdump <out> meta` dumps the weapon metas; `list <pattern>` finds archives; `ydr w_ar_assaultrifle`, `ytd`, `ycd
@@ -237,10 +237,22 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 
 | | value |
 |---|---|
-| `_hi.ydr` triangles | 7,900 to 11,100 (marksman rifle mk2 base `.ydr` 6,900) |
-| diffuse / normal | 1024, DXT5 / DXT1 |
-| spec | 512 |
+| `_hi.ydr` triangles | Mk2 rifles 7,900 to 11,100; sniper rifle 6,200 to 9,200; assault rifle 4,200 to 5,100 |
+| fully kitted Mk2 carbine | 15,300 (body 11,100 + scope 2,050 + suppressor 660 + light 760 + mag 450 + grip 230) |
+| diffuse / normal | 1024, DXT5 / DXT1. Original rifles also ship a `name+hi.ytd` at **2048** (assault) / 2048x1024 (sniper) |
+| spec | 512 (heavy sniper mk2 1024) |
 | second layer `_l1` / `_l1_n` / `_l1_s` and `_decal*` | 128 to 512 |
+
+**GTA V Enhanced ships the same art** (checked Dec 2026: ydr triangle counts, ytd sizes and DXT formats, shader names
+all match Legacy; no BC7, no remodel). Only the lighting changed (ray-traced shadows, AO, reflections, GI). Untested in
+game, so treat as open: whether held weapons are in the ray-traced scene at all; baked AO plus ray-traced AO possibly
+darkening crevices twice; grooves that exist only in the normal map not casting ray-traced shadows; cutout netting.
+Test RT off vs on next to a vanilla Mk2. `+hi.ytd` for an add-on weapon is also untried.
+
+**Limits that are not the game's:** 25k triangles and the 1024 cap are the user's. No published hard triangle or
+texture-size cap for a weapon. What bites: FiveM warns per streamed file above 16 MiB (a 4096 DXT5 with mips is
+21 MiB, a 2048 is 5.3, a 1024 is 1.3); Enhanced takes at most 128 geometries a file; Sollumz splits a geometry at
+65,535 vertices. Sources: docs.sollumz.org "Asset conversion for GTAV Enhanced", fivemdocs.com/reference/limits.
 
 Their detail is in the **normal map** (stamped panel lines, screws, rails, grip patterns) and a mottled diffuse and spec,
 not in resolution. A flat normal map with even noise reads as plastic at any size. Names have no underscore before mk2:
