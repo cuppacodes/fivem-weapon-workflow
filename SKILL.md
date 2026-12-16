@@ -77,6 +77,17 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   same side at the same framing; look at the two together. Three detail passes judged on whole-gun views missed a grip
   raked 30 degrees wrong, a receiver rear 2 cm too deep and a trigger-guard leg 2 cm too far back. Get shapes right
   before adding detail. A crop with a pixel ruler drawn on it gives the outline points directly.
+- **Each gun in a reference photo has its own scale.** Two rifles side by side in one picture differed by 6% (0.523 and
+  0.494 mm per pixel): measure and anchor each one on the same feature (the magazine well's front lip). A part traced at
+  the other gun's scale comes out 5% wrong and reads as "proportions look off".
+- **Real length against Rockstar's.** Vanilla rifles all end the butt at x -0.33 to -0.34 (`NM_Butt_Marker`): they
+  squeeze long stocks. Trace at true length, keep one scale factor for the part behind the receiver, and say that the
+  butt will sink into an aiming ped's shoulder until it is judged in game.
+- **The magazine is seen on its own during a reload.** Find loose-magazine photos and model what the well hides: the
+  neck, feed lips, the top round, catch lugs and floor plate, and cut a cavity in the well.
+- **Offset rounding folds concave corners.** A `round_extrude` radius bigger than the outline's small features (a grip's
+  neck or bottom ledge) leaves flaps: lower the radius, or bury that corner inside the neighbouring part.
+- After a geometry change look at a clay render first (no textures, about a minute) before the ten-minute paint.
 - **Pistol grips are thicker than the stock.** Scale the extruded stock's width up round the grip (quill-rifle: 16%,
   fading out) and move the pins out with it.
 - **Laminated wood:** light and dark ply bands only where the surface turns (the rounded rims), running parallel to every
@@ -86,6 +97,11 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   under a millimetre, make it an engraved seam instead.
 - **Painted lettering:** blend the grey by coverage, but switch the palette column hard (at half coverage). A blended
   column passes through whatever columns lie between (bare metal, rubber) and shows as pale 4x4 blocks round each letter.
+- **"Things look wavy"** is aliasing: paint at twice the atlas size and average down (grey, spec, colour and normal by
+  mean over painted texels; the palette column by mean only when its values are within a few columns, else the majority
+  side). Also smooth the baked AO (a gaussian about 1.4 texels): shade baked in 2x2 blocks prints slanted contact
+  shadows as teeth. Keep edge wear narrow; a wide noisy band reads as a ragged edge.
+- Ground-splash dirt that suits a whole rifle reads as leopard print on a magazine: about a third of the strength there.
 
 ### Texture layers that turn a clean model into a used gun
 
@@ -159,7 +175,8 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 - **Check it in the build:** sample points on the visible triangles, read the position the texel was painted for, fail
   above 2% mismatch. Nothing like this shows on a whole-gun render.
 - **Compress with `scripts/bc.py`**, not Pillow: Pillow's DXT encoder was off by up to 39 grey levels and 21 in alpha.
-- Result: 2,200 px/m on the rifle at 1024. Vanilla rifles measure 2,600 to 2,900 px/m.
+- Result: 2,100 px/m on a one-piece rifle at 1024, 2,900 once the stock became its own component with its own atlas.
+  Vanilla rifles measure 2,600 to 2,900 px/m.
 - Cast AO with your own rays from the texel positions (no Cycles bake: mirrored and packed-over faces fight).
 - **Judge by crops.** Render one area close up, before and after, and compare numbers against vanilla. Whole-gun renders
   hid all of the above.
@@ -256,6 +273,14 @@ fxmanifest: `WEAPONINFO_FILE`, `WEAPONCOMPONENTSINFO_FILE`, `WEAPON_METADATA_FIL
   180 degrees about X) at the tip, and `<MuzzleBone>Gun_SuMuzzle</MuzzleBone>` puts the flash there. quill-rifle hangs
   three lengths on `WAPSupp`, one flagged default. Add `ApplyWeaponTint` true and the palette shader if the tint should
   colour the part.
+- **Swappable stock / two weapons from one platform.** The stock is a component on the weapon's `WAPGrip` bone (vanilla
+  name, unused on a rifle without a foregrip), modelled in the main frame and shifted by minus the bone. Entry: clone
+  `COMPONENT_AT_AR_AFGRIP` (a plain `CWeaponComponentInfo`, `AAPGrip`), set `AccuracyModifier type="NULL"`, add
+  `ApplyWeaponTint`. A second weapon is a second `CWeaponInfo` (same `Model`), its own `weaponanimations` key, every
+  component listed on both and only the defaults different. Give each weapon its own `Slot` and add it to
+  `SlotNavigateOrder` / `SlotBestOrder`: a vanilla slot name means giving yours takes that vanilla weapon away.
+  AO: bake the body without a stock (the other one leaves that surface open) and each stock against the body.
+  None of this has been checked in game.
 - **Component pool.** Each component takes a slot of the client's `CWeaponComponentInfo` pool, and a server with many
   add-on weapons is near the cap: the join crashes with `Pool Full, Size == 470` (pool hash `0xBAE33CCF`). Fix in
   server.cfg: `increase_pool_size "CWeaponComponentInfo" 2048` (restart the server).
@@ -293,6 +318,7 @@ normal and unrelated. Keep each file under 16 MiB.
 | model sideways or huge | frame: +X forward, +Z up, metres |
 | left hand floats | `Gun_GripL` / `WAPGrip` moved, or `LeftHandIkOffset` not tuned |
 | no shot sound / vanilla sound | `Audio` hash mismatch, awc container path, wavepack data_file |
+| edges, lettering or slanted shadows look wavy | no supersampling; AO baked in blocks (see "Making it look real") |
 | a ydr 3 MiB big | textures embedded: `embedded = False` and ship a ytd |
 | join crash, `Pool Full, Size == 470` | component pool: `increase_pool_size "CWeaponComponentInfo" 2048` |
 | join crash "Oh no, we crashed" with data files on, fine without them | bad weapon meta: switch the `data_file` lines off one at a time |
