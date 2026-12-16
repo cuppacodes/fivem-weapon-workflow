@@ -117,8 +117,35 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 - **Use CC0 photo scans, not noise, for grain, scratches and grime** (Poly Haven, ambientCG; record each in a
   `SOURCES.md`). Sample them per texel by planar projection, prefiltered to the atlas density. Turn scratch scans off
   level: dead level lines a texel wide render as dashes.
-- **Dirt on black metal is pale.** Darkening it cannot be seen, and the grey map has no headroom to lighten it. Move the
-  alpha part of the way to the bare-metal column in inside corners and turn the spec down (matte = dust, shiny = wear).
+- **Dirt needs its own colour.** Darkening black metal cannot be seen. Give the palette an earth column (the same in
+  every tint) and put it between wood and dark metal: soft dirt then ramps through natural colours on both. On plastic
+  and rubber, which are not its neighbours, switch texels to it hard, as a fine speckle.
+
+### Field-worn (what reads as used, on quill-rifle)
+
+- Edges: a broken line of bare steel about 1.5 mm, inside a fainter thinned band about 6 mm. Raised ribs wear first.
+- Where it is handled, smooth polished patches (grip, magwell, magazine, levers, caps); on wood, varnish gone to grey
+  brown at heel, toe, cheek and belly, and dark oil on the grip.
+- Story marks: the arc a safety lever scratches between safe and fire, short strokes where a magazine scrapes into
+  the well, powder soot at the muzzle and behind the ejection port, earth packed into corners, stamps and pin gaps,
+  mud on whatever touches the ground.
+- Small raised and cut details in the height map: flush pins with a gap round them, spot welds, ringed proof stamps,
+  part numbers. They cost no triangles.
+- **Noise narrower than 3 or 4 texels shows as square blocks** (it is not the compressor: check the error first).
+  Broad dirt patches read as camouflage: away from corners keep dirt grainy and thin. Knocks in wood made from plain
+  thresholded noise look like water drops: stretch them along the grain and keep them to edges and the underside.
+
+### Normal maps
+
+- **GTA reads DirectX normal maps: green points DOWN.** Blender and most bake code write it up, so every groove
+  lights like a ridge in game, and the Blender preview looks fine. Sollumz inverts green to preview; four of five
+  vanilla weapon maps only add up as a height field with green down. `scripts/normal_green.py map.dds` tells which
+  way any map was made. Write green down and invert it again in your own preview.
+- **Rounded edges without a high-poly bake** (`scripts/normals.py`, self-checking): save the two face normals at every
+  sharp edge point (spacing 0.2 mm) and the UV directions per texel, then tilt texels within about 1 mm of an edge
+  towards the half-way normal, part by part. Add the height-field detail on top. This did more for realism than any
+  painted layer.
+- Measure it: a map where only a few percent of texels tilt more than 10 degrees is flat, whatever it looks like.
 
 ### The 1024 atlas (measured on quill-rifle, `blender/uvs.py`)
 
@@ -136,8 +163,6 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 - Cast AO with your own rays from the texel positions (no Cycles bake: mirrored and packed-over faces fight).
 - **Judge by crops.** Render one area close up, before and after, and compare numbers against vanilla. Whole-gun renders
   hid all of the above.
-- Still missing in quill-rifle: a high-to-low normal bake for small detail (the `blender` skill's
-  `references/pbr-texturing.md`).
 
 ### What Rockstar spends (measured: Mk2 sniper and carbine, weapdump)
 
