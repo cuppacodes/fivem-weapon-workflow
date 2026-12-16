@@ -26,7 +26,15 @@ one test), `repo-licensing` (before publishing), `parts-library` (reusable custo
 tints at least, plus patterned skins). Plan them at the design step so the model is split at those joints. A patterned
 skin the way the game does it: a `CWeaponComponentVariantModelInfo` on the `gun_root` attach point (`CreateObject`
 false, `Model` = the re-textured weapon model, `ExtraComponents` swapping each part's model), as
-`COMPONENT_ASSAULTRIFLE_VARMOD_LUXE` does. Read from the game's metas; not yet built or checked in game.
+`COMPONENT_ASSAULTRIFLE_VARMOD_LUXE` does (drop its `TintIndexOverride` so the tint stays the player's).
+Built in quill-rifle, **not checked in game**:
+- Paint patterns into the palette column (diffuse alpha), not into colour: three camouflage columns, their colours per
+  tint row, so every pattern comes in every tint and the mesh, normal and spec maps stay as they are.
+- Apply after wear: move only texels still at their part's own column (within half a column; a column and a half down
+  for wood and its stain), so bare metal, dirt and stamped marks show through. Compute the pattern from the position on
+  the gun so it runs across parts.
+- Export the same blend again per skin as `<model>_<skin>` (+ `_hi`) with its own texture set. Each skin adds every
+  painted model's textures again: check the resource size.
 
 ## Order of work
 
