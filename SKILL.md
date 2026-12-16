@@ -67,6 +67,22 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   grey world light makes anything look like plastic.
 - Small things that sell it: a light catch on bevels (brighten texels where the normal turns), AO, broad variation in
   wood (two noise scales), a mid-grey rather than pure black metal.
+- **Check surface features on 2-3 photos.** A dark side photo hid a suppressor's knurled grip completely, so it was
+  modelled at the wrong end. Crop and enlarge the parts (magazine, sights, optic, trigger group) before modelling them:
+  rib patterns, screws, levers and lens caps only show at that size.
+
+### What Rockstar spends (measured: Mk2 sniper and carbine, weapdump)
+
+| | value |
+|---|---|
+| `_hi.ydr` triangles | 7,900 to 11,100 (marksman rifle mk2 base `.ydr` 6,900) |
+| diffuse / normal | 1024, DXT5 / DXT1 |
+| spec | 512 |
+| second layer `_l1` / `_l1_n` / `_l1_s` and `_decal*` | 128 to 512 |
+
+Their detail is in the **normal map** (stamped panel lines, screws, rails, grip patterns) and a mottled diffuse and spec,
+not in resolution. A flat normal map with even noise reads as plastic at any size. Names have no underscore before mk2:
+`weapdump <out> ydr w_sr_marksmanriflemk2_hi`, `weapdump <out> ytd w_sr_marksmanriflemk2`.
 
 ## The weapon model (measured on vanilla)
 
