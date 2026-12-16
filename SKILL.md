@@ -77,6 +77,22 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   same side at the same framing; look at the two together. Three detail passes judged on whole-gun views missed a grip
   raked 30 degrees wrong, a receiver rear 2 cm too deep and a trigger-guard leg 2 cm too far back. Get shapes right
   before adding detail. A crop with a pixel ruler drawn on it gives the outline points directly.
+- **Trace from the sharpest photo, not the one you anchored on.** Keep the clean side cut-out for scale, then register a
+  full-size original to it with a similarity transform fitted to a few shared features (`out = a * (x + iy) + b` with
+  complex `a`, `b`; 0.69 px rms) and trace small parts at 8x from the original.
+- **Both sides, against photos of both sides.** A rifle's left and right share almost nothing: never mirror one. Prove
+  which is which against a vanilla weapon's bones (marksman rifle mk2: `Gun_Cock1` is at -Y, so -Y is the right side).
+  Blend the side render over the photo to see outline errors, then show the user both sides and let them circle faults.
+- **Wood against metal:** define the joint's points once, build the metal plate from them and cut the wood with the
+  same list. Two separately traced outlines leave a wavy joint with slivers.
+- **Guards, latches and loops are one closed polygon**, not bars laid end to end: bars show gaps and kinks at each joint.
+- **A stamped receiver cover is not a box:** loft an arch cross-section along a traced top line, rounder or flatter per
+  side. It is usually tighter and rounder than it looks in a side photo.
+- **Nothing may float.** Assert that each lug, notch and pin overlaps the part it sits on, and check no added detail
+  lands on top of another (a pin head on a sight dot, a forend running into the barrel collar).
+- A mark painted on a UV island that both sides share shows on both. Make a one-sided mark a small piece of geometry.
+- Wikimedia Commons answers bulk downloads with HTTP 429: ask for its thumbnail sizes, pause between files, and wait
+  when it refuses.
 - **Each gun in a reference photo has its own scale.** Two rifles side by side in one picture differed by 6% (0.523 and
   0.494 mm per pixel): measure and anchor each one on the same feature (the magazine well's front lip). A part traced at
   the other gun's scale comes out 5% wrong and reads as "proportions look off".
