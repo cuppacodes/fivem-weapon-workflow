@@ -71,6 +71,25 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   modelled at the wrong end. Crop and enlarge the parts (magazine, sights, optic, trigger group) before modelling them:
   rib patterns, screws, levers and lens caps only show at that size.
 
+### Texture layers that turn a clean model into a used gun
+
+Paint per texel from the mesh (position, normal, part id), then stack these on the material recipes:
+
+- **Wear and grime from the real edges.** When rasterising, also save points sampled along every edge sharper than about
+  20 degrees, split into convex and concave. A texel's distance to the nearest (a KD-tree) gives bare metal on outside
+  corners and grime in inside ones. Keep the wear band about 1 mm and gate it with a slow noise (under 100 cycles per
+  metre) so it comes in stretches. A wide band, or a bare/not-bare switch dithered at texel size, looks like peeling
+  paint.
+- **Palette shader and wear:** to show bare steel in every tint, move the worn texel's diffuse alpha to a "bare metal"
+  palette column. Stain patches in wood and painted markings are extra columns the same way.
+- **Stamped and painted marks** go into the normal and diffuse maps, not into geometry: panel grooves, pressed recesses,
+  pin collars, screwdriver slots, witness holes, lettering. Define each in main-frame metres plus a part name and a
+  side, so it survives an atlas repack; draw lettering as a supersampled, blurred mask; mirror it on the left side. All
+  markings invented: no maker names, real model names or national symbols.
+- **Surface grain scales** (cycles per metre of the noise, and depth): hammer paint about 1350 and under 0.04 mm,
+  moulded stipple about 1250 and under 0.08 mm. Coarser or deeper reads as rock or asphalt.
+- Mottling (three noise scales, around 15 percent) and a fine speckle in the spec map: no real surface is one tone.
+
 ### What Rockstar spends (measured: Mk2 sniper and carbine, weapdump)
 
 | | value |
