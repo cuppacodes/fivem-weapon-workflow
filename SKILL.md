@@ -82,6 +82,13 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
   paint.
 - **Palette shader and wear:** to show bare steel in every tint, move the worn texel's diffuse alpha to a "bare metal"
   palette column. Stain patches in wood and painted markings are extra columns the same way.
+- **Palette column order matters.** Mipmaps average the diffuse alpha, so where two materials meet (or wear sits on
+  metal) distant texels land on the columns **between** them. Put materials that touch in neighbouring columns (wood
+  stain, wood, painted metal, steel, bare metal) and fill the palette as linear ramps between column centres, not hard
+  blocks: the average is then a mix of the two, not a third material's colour. A ramp also lets a stain blend. This is
+  reasoning from how mips work, previewed with the compressed texture; not checked in game.
+- **Preview from the file you ship.** Render the preview from the written compressed DDS, not from the arrays in memory:
+  block compression and alpha-to-column rounding errors only show there.
 - **Stamped and painted marks** go into the normal and diffuse maps, not into geometry: panel grooves, pressed recesses,
   pin collars, screwdriver slots, witness holes, lettering. Define each in main-frame metres plus a part name and a
   side, so it survives an atlas repack; draw lettering as a supersampled, blurred mask; mirror it on the left side. All
@@ -102,6 +109,16 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
 Their detail is in the **normal map** (stamped panel lines, screws, rails, grip patterns) and a mottled diffuse and spec,
 not in resolution. A flat normal map with even noise reads as plastic at any size. Names have no underscore before mk2:
 `weapdump <out> ydr w_sr_marksmanriflemk2_hi`, `weapdump <out> ytd w_sr_marksmanriflemk2`.
+
+### Triangle budget
+
+- Agree one number for the **gun as carried** (body + scope + biggest magazine + biggest barrel, `_hi`) and make the
+  build fail above it, or each detail pass creeps past it. quill-rifle: 25,000 (above Rockstar's, the user's choice);
+  24.2k after three detail passes.
+- Spend it on the outline (round stock, handguard and tube edges, scope turrets), not on repeated small parts: a pressed
+  magazine rib is a truncated prism with a sharp edge, far cheaper than a bevelled box and it reads the same.
+- **Check once under one hard light** as well as the softboxes. The game is nearer to a single sun: detail that only the
+  studio shows is not there, and very dark "black metal" goes to a silhouette.
 
 ## The weapon model (measured on vanilla)
 
