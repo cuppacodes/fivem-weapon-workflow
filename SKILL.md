@@ -86,8 +86,9 @@ GTA5_DIR=<legacy GTA V folder> weapdump.exe <outdir> meta|list|ydr|yft|ydd|ytd|y
   quill-rifle read one as upside down, fitted a camera to it with small residuals, and built the whole cross-section
   inverted: a fit converges either way up, so residuals prove nothing. Find one feature of the part on a photo of the
   complete rifle (brighten the crop; a hollow or ridge shows as a shaded line) and name top and bottom from that.
-- **A side photo shot from above lifts the near face against centre-line parts** (a forend corner sits 23 mm nearer the
-  camera than the barrel's outline), by about 10 mm. Do not take heights over the barrel from one tilted photo.
+- **A tilted side photo shifts the near face up or down against centre-line parts** (a forend's side is 23 mm nearer
+  the camera than the barrel's outline): offset = 23 mm x sin(tilt), and the direction depends on the tilt. Do not take
+  heights over the barrel from one photo.
 - **Trace from the sharpest photo, not the one you anchored on.** Keep the clean side cut-out for scale, then register a
   full-size original to it with a similarity transform fitted to a few shared features (`out = a * (x + iy) + b` with
   complex `a`, `b`; 0.69 px rms) and trace small parts at 8x from the original.
@@ -309,6 +310,10 @@ fxmanifest: `WEAPONINFO_FILE`, `WEAPONCOMPONENTSINFO_FILE`, `WEAPON_METADATA_FIL
   `SlotNavigateOrder` / `SlotBestOrder`: a vanilla slot name means giving yours takes that vanilla weapon away.
   AO: bake the body without a stock (the other one leaves that surface open) and each stock against the body.
   None of this has been checked in game.
+- **A swappable handguard** is the same kind of part on `WAPFlshLasr` (drawable root bone `AAPFlsh`, the flashlight's
+  attach point, unused on a rifle without a light): same generic `CWeaponComponentInfo` entry with `AttachBone` changed.
+  Keep what shows through its cut-outs but belongs to the gun (the barrel) in the body. Not checked in game.
+- `kit.join` with one object after a boolean fails on a `None` in `view_layer.objects`: call `view_layer.update()` first.
 - **Component pool.** Each component takes a slot of the client's `CWeaponComponentInfo` pool, and a server with many
   add-on weapons is near the cap: the join crashes with `Pool Full, Size == 470` (pool hash `0xBAE33CCF`). Fix in
   server.cfg: `increase_pool_size "CWeaponComponentInfo" 2048` (restart the server).
