@@ -21,6 +21,13 @@ one test), `repo-licensing` (before publishing), `parts-library` (reusable custo
 
 **Texture cap (user rule, every asset): no texture you ship is larger than 1024x1024.** Get sharpness from a densely packed atlas (pack by part shape, share mirrored halves, leave no empty space), never from a bigger file.
 
+**Modular by default (user rule, every weapon): players must be able to make the gun theirs.** Ship swappable parts
+(each kind the gun naturally has: magazine, barrel or muzzle, stock, handguard or grip, optic) and skins (the 8 palette
+tints at least, plus patterned skins). Plan them at the design step so the model is split at those joints. A patterned
+skin the way the game does it: a `CWeaponComponentVariantModelInfo` on the `gun_root` attach point (`CreateObject`
+false, `Model` = the re-textured weapon model, `ExtraComponents` swapping each part's model), as
+`COMPONENT_ASSAULTRIFLE_VARMOD_LUXE` does. Read from the game's metas; not yet built or checked in game.
+
 ## Order of work
 
 1. **Design and legal** ([references/legal.md](references/legal.md)): original name, no maker marks, own measurements.
