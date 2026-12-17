@@ -96,6 +96,16 @@ GTA5_DIR=<GTA V folder, legacy or Enhanced> weapdump.exe <outdir> meta|list|ydr|
   modelled at the wrong end. Crop and enlarge the parts (magazine, sights, optic, trigger group) before modelling them:
   rib patterns, screws, levers and lens caps only show at that size.
 
+- **Overlay the render on the photo.** Fit a similarity transform (scale, rotation, shift) from 4-6 point pairs that you
+  picked on both images (rear of the stock, the mag well, the trigger guard, the optic), leaving out any part you made
+  longer on purpose; the fitted scale should come out at the expected photo scale (quill-rifle: 0.895 against 0.8965),
+  which proves the model is to size. Then write an outline and a 50 % stack picture: faults show as a few pixels of
+  mismatch you cannot judge by eye. Render ortho with a known px/m (1.12 m over 1920 px = 1714 px/m).
+- **Laminated wood**: draw the ply contour lines from the wood's own side walls (texels with a sideways normal), not
+  from every convex edge, or pins and metal inlets get rings round them. Pale lacquered birch with golden end grain
+  and a red figure beats brown "mould": keep the dirt layer off wood (about a third of the metal's).
+- **Texture recipes use absolute radii** (`r > TUBE_R + 0.0001`): change a part's radius and the knurl, bands or caps
+  that were keyed to it vanish with no error. Re-run the texture step and look whenever geometry radii move.
 - **Compare one area at a time.** Crop the trace photo round the grip, receiver or stock and render the model from the
   same side at the same framing; look at the two together. Three detail passes judged on whole-gun views missed a grip
   raked 30 degrees wrong, a receiver rear 2 cm too deep and a trigger-guard leg 2 cm too far back. Get shapes right
@@ -262,7 +272,9 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
 
 - Agree one number for the **gun as carried** (body + scope + biggest magazine + biggest barrel, `_hi`) and make the
   build fail above it, or each detail pass creeps past it. quill-rifle: 25,000 (above Rockstar's, the user's choice);
-  24.2k after three detail passes.
+  24.2k after three detail passes; raised to 26,000 when the light slot was added. A new part in a slot costs only what
+  it adds over the biggest part already in that slot, so give each slot a ceiling and make the build print the biggest
+  per slot (quill-rifle, hi tris: stock 5,098, handguard 896, barrel 2,764, magazine 2,384, scope 6,057).
 - Spend it on the outline (round stock, handguard and tube edges, scope turrets), not on repeated small parts: a pressed
   magazine rib is a truncated prism with a sharp edge, far cheaper than a bevelled box and it reads the same.
 - **Check once under one hard light** as well as the softboxes. The game is nearer to a single sun: detail that only the
@@ -311,6 +323,27 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
   atlas) or bake the hi and base meshes to the same atlas.
 - Every vertex group must be a bone of that drawable's skeleton (a component has ONE). Sollumz only warns ("unknown
   vertex groups") and exports anyway: assert it in the build.
+
+### Attachments beyond the first set (quill-rifle, `blender/attach.py`)
+
+- One registry table (key, family file, slot group, atlas size, tinted shader, muzzle) feeds every consumer: the
+  drawable list, bones, AO, textures, export, metas, the client's `/quill` words and the text labels. A family file
+  or builder that is missing is skipped, so a half-written set still builds; `attach.available()` reads the source so
+  plain Python (metas, build script) needs no Blender. Name a module clash early: `genmeta.py` already had a function
+  called `attach`.
+- **Lens and reticle parts** keep out of the atlas: they carry their own UV layer and a `kind` ("lens" glass, "emit"
+  lit reticle / bulb). Join the atlas parts first (rasterise, AO, edge points on those only), then join the special
+  parts and tag each face's material index from a face attribute (join order is not your list order). In the export,
+  read the face indices BEFORE `me.materials.clear()` and set them again after: clearing the slots zeroes them.
+  Vanilla's own: lens `weapon_normal_spec_alpha` (specularFalloffMult 40, fresnel 0.6, tiny RGBA + flat normal + gloss
+  maps), reticle `weapon_emissivestrong_alpha` (one DiffuseSampler, emissiveMultiplier 16, texel about 198,77,0,255).
+  A 16 x 16 DXT texture is enough for a flat colour. Check by re-importing the exported ydr with Sollumz
+  (`bpy.ops.sollumz.import_assets`) and listing each material's shader and face count.
+- Flashlight: clone `COMPONENT_AT_AR_FLSH` (CWeaponComponentFlashLightInfo; bones AAPFlsh, Gun_FLMuzzle, Bulb_Off,
+  Bulb_On; shaders `default` for the bulb, `normal_spec`). Camouflage netting is solid cloth skin painted with the
+  three camo palette slots, not see-through mesh.
+- Unused vanilla attach bones to hang more parts on: `WAPCover` (identity rotation, same spot as `WAPFlshLasr`),
+  `WAPFlshLasr`, `gun_root`. Never tried in game; `gun_gripr` is a rotated hand bone, do not use it.
 
 ## Metas
 
