@@ -424,6 +424,22 @@ normal and unrelated. Keep each file under 16 MiB.
 | join crash, `Pool Full, Size == 470` | component pool: `increase_pool_size "CWeaponComponentInfo" 2048` |
 | join crash "Oh no, we crashed" with data files on, fine without them | bad weapon meta: switch the `data_file` lines off one at a time |
 
+## Pistols (measured on vanilla, Dec 2026, not built yet)
+
+- Template for a modern pistol: **Pistol Mk2** (`w_pi_pistolmk2`, 14 bones, 4,964 tris `_hi`; Pistol .50 4,462, XM3 4,525,
+  Combat 2,299). Bones in `Gun_Root` axes (`Gun_Main_Bone` cancels the grip rotation): `Gun_Cock1` (the slide) -0.018, 0, 0.034;
+  `Gun_Hammer` -0.082, 0, 0.025; `Gun_Trigger_Pr` -0.013, 0, 0.009; `Gun_Muzzle` 0.1215, 0, 0.0423; `WAPClip` -0.054, 0, 0.023;
+  `WAPFlshLasr` 0.068, 0, 0.011; `WAPSupp` 0.111, 0, 0.042; `WAPScop` 0.026, 0, 0.0605; `WAPScop_2` (child of the slide) the same
+  place. No `WAPGrip` / `WAPCover` on pistols. Hand bone `Gun_GripR` -0.118, -0.016, -0.048.
+- Clips: `weapons@pistol@pistol` has only `w_fire` (12 frames): `Gun_Cock1` x goes from -0.0184 to -0.0782 (6 cm back) and returns;
+  every other bone is static. Reload (`weapons@pistol@pistol_str`, 225 frames) animates `WAPClip` and `Gun_Cock1`; hammer static.
+- Mk2 attach points: clip (6 clips), `WAPScop` (`COMPONENT_AT_PI_RAIL`), `WAPFlshLasr` (flashlight), `WAPSupp` (suppressor, comp),
+  `WAPScop_2` (slide camo, rides on the slide), `gun_root` (body camo). Components are tiny: mags 66-98 tris with 256x512 textures,
+  suppressor 144, comp 312, light 450, rail 1,225-2,146. Stats template: clip 12 (16), damage 32, time between shots 0.37, clipset
+  `weapons@pistol@pistol`, audio `AUDIO_ITEM_PISTOL_MK2`. Textures: 1024 diffuse / normal / spec, palette 128x32.
+- A pistol whose top rail does not move (fixed sights, sides of the slide reciprocate): skin the rail and sights to `Gun_Main_Bone`
+  and only the side plates to `Gun_Cock1`; the plates must stay solid at 6 cm back.
+
 ## Not verified yet (update after the in-game test)
 
 Nothing here has passed an in-game test. The last attempt crashed on join (access violation, data files on; fine with
