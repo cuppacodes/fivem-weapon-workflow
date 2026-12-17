@@ -19,7 +19,7 @@ Companion skills: `blender` (Blender 5 + Sollumz facts), `fivem-prop-workflow` (
 `fivem-vehicle-workflow` (same "check vanilla" method, audio file formats), `fivem-local-harness` (drive the game for the
 one test), `repo-licensing` (before publishing), `parts-library` (reusable custom parts), `stop-check` (exit gate).
 
-**Texture cap (user rule, every asset): no texture you ship is larger than 1024x1024.** Get sharpness from a densely packed atlas (pack by part shape, share mirrored halves, leave no empty space), never from a bigger file.
+**Texture sizes: game defaults.** Use the size vanilla uses for the same kind of asset (check a vanilla one first); no cap of our own.
 
 **Modular by default (user rule, every weapon): players must be able to make the gun theirs.** Ship swappable parts
 (each kind the gun naturally has: magazine, barrel or muzzle, stock, handguard or grip, optic) and skins (the 8 palette
@@ -259,7 +259,7 @@ game, so treat as open: whether held weapons are in the ray-traced scene at all;
 darkening crevices twice; grooves that exist only in the normal map not casting ray-traced shadows; cutout netting.
 Test RT off vs on next to a vanilla Mk2. `+hi.ytd` for an add-on weapon is also untried.
 
-**Limits that are not the game's:** 25k triangles and the 1024 cap are the user's. No published hard triangle or
+**Limits that are not the game's:** 25k triangles is the user's. No published hard triangle or
 texture-size cap for a weapon. What bites: FiveM warns per streamed file above 16 MiB (a 4096 DXT5 with mips is
 21 MiB, a 2048 is 5.3, a 1024 is 1.3); Enhanced takes at most 128 geometries a file; Sollumz splits a geometry at
 65,535 vertices. Sources: docs.sollumz.org "Asset conversion for GTAV Enhanced", fivemdocs.com/reference/limits.
@@ -316,7 +316,7 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
   named `UVMap 0` and a colour attribute `Color 1`. Components use `normal_spec.sps`.
 - **Palette**: colour = palette[row = tint index][column = diffuse ALPHA]; the diffuse RGB is a grey detail map that
   multiplies it. `<name>_dpal` is 128x32 A8R8G8B8, one row per tint (`SetPedWeaponTintIndex`). Normal DXT1, spec DXT1
-  (R=G=B, bright = shiny), diffuse DXT5; 1024 at most. Textures live in the ytd (set `embedded = False` on the
+  (R=G=B, bright = shiny), diffuse DXT5; vanilla sizes. Textures live in the ytd (set `embedded = False` on the
   Sollumz texture, add them to `scene.sz_txds`), one ytd per drawable family: `w_name` serves `_hi` too.
 - **Collision**: a bound composite of 4-5 boxes (`METAL_HOLLOW_SMALL`, `PLASTIC`) on the armature, flags like vanilla.
 - Weapon LOD / hi pairs share one texture dictionary: keep the UV layout a pure function of position (triplanar
