@@ -21,7 +21,8 @@ snippet or press summary only. Re-read the live pages before a public release.
 ## Real firearms
 
 - Real guns appear in games under the artistic-relevance reasoning of Rogers v. Grimaldi; AM General v. Activision (the
-  Humvee case) went the game's way. Risk sits in **maker names, logos, proof marks and serials**, not in the shape.
+  Humvee case) went the game's way. Check rights in maker names, logos, proof marks and serials before release.
+  Rights in the firearm's shape remain unresolved here.
 - Whether names such as VSS / Vintorez / Tula / KBP are registered trademarks was **not** verified (USPTO, EUIPO and
   Rospatent not reached). Copyright / design protection of a firearm's outline was **not** verified. Working rule (own
   guidance, unsourced): build from your own measurements of public dimensions, give the weapon your own name and

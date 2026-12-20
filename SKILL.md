@@ -1,15 +1,13 @@
 ---
 name: fivem-weapon-workflow
-description: Build or fix add-on weapons for FiveM / GTA V Enhanced the way Rockstar builds theirs - a weapon is a skinned .ydr (not a yft) with the game's weapon skeleton, a palette shader for tints, separate magazine / scope / suppressor component drawables, box collision, weapons.meta + weaponcomponents.meta + weaponarchetypes.meta + weaponanimations.meta, an audio chain (dat151 / dat54 / awc), and vanilla animation clips that overwrite the weapon's bone positions. Includes CodeWalker tools that dump any vanilla weapon (ydr, ytd, ycd clips, metas, audio) to check against, the animation-track rule that decides where bones may sit, the legal checklist for a real-gun-inspired weapon, a symptom table, and the order to build one from references to a GitHub release. Use when making or fixing a FiveM weapon (model, textures, tints, magazines, scopes, sound, reload / fire animations, weapon metas, weapon wheel, ammo) or when unsure how Rockstar does something on their guns; dump vanilla instead of guessing.
+description: Build or fix add-on weapons for FiveM / GTA V Enhanced the way Rockstar builds theirs - a weapon is a skinned .ydr (not a yft) with the game's weapon skeleton, a palette shader for tints, separate magazine / scope / suppressor component drawables, box collision, weapons.meta + weaponcomponents.meta + weaponarchetypes.meta + weaponanimations.meta, an audio chain (dat151 / dat54 / awc), and vanilla animation clips that overwrite the weapon's bone positions. Includes CodeWalker tools that dump any vanilla weapon (ydr, ytd, ycd clips, metas, audio) to check against, the animation-track rule that decides where bones may sit, the legal checklist for a real-gun-inspired weapon, a symptom table, and the order to build one from references to a tested resource (publish only when asked). Use when making or fixing a FiveM weapon (model, textures, tints, magazines, scopes, sound, reload / fire animations, weapon metas, weapon wheel, ammo) or when unsure how Rockstar does something on their guns; dump vanilla instead of guessing.
 ---
 
 # FiveM weapon workflow
 
 Settle weapon conventions against Rockstar's own guns, not forum lore. The facts below were measured from vanilla
 assault rifle dumps (`w_ar_assaultrifle`, its mags, its clip dictionaries, its metas and audio) with the bundled
-`weapdump` tool. The worked example is an original rifle, `quill-rifle` (Blender + Sollumz scripts, procedural textures,
-synthesised sound, meta generator, release script). It is **not public yet and not yet proven in game** (see "Not
-verified yet" below); paths such as `blender/spec.py` and `tools/genmeta.py` in this guide point into it.
+`weapdump` tool. Project-specific build scripts and the worked rifle example belong in the private project repo.
 
 **Rockstar's way is the default.** Before inventing a structure, dump the vanilla weapon of the same kind and copy it;
 deviate only for a measured reason. **Test in game once, when the weapon already looks right in a textured preview**:
@@ -27,14 +25,14 @@ tints at least, plus patterned skins). Plan them at the design step so the model
 skin the way the game does it: a `CWeaponComponentVariantModelInfo` on the `gun_root` attach point (`CreateObject`
 false, `Model` = the re-textured weapon model, `ExtraComponents` swapping each part's model), as
 `COMPONENT_ASSAULTRIFLE_VARMOD_LUXE` does (drop its `TintIndexOverride` so the tint stays the player's).
-Built in quill-rifle, **not checked in game**:
+The following skin recipe is **unverified in game**:
 - Paint patterns into the palette column (diffuse alpha), not into colour: three camouflage columns, their colours per
   tint row, so every pattern comes in every tint and the mesh, normal and spec maps stay as they are.
 - Apply after wear: move only texels still at their part's own column (within half a column; a column and a half down
   for wood and its stain), so bare metal, dirt and stamped marks show through. Compute the pattern from the position on
   the gun so it runs across parts.
 - Export the same blend again per skin as `<model>_<skin>` (+ `_hi`) with its own texture set. Each skin adds every
-  painted model's textures again: check the resource size (quill-rifle: about 17 MB per skin over both generations).
+  painted model's textures again. Check the resource size across both generations.
 
 **How many attachments fit** (read from the game's weapon metas, Dec 2026; none of it pushed to its limit in game):
 - At most **7 attach points** on any vanilla weapon (Mk2 rifles use all 7), and **11 parts on one point** (their camos).
@@ -52,12 +50,19 @@ Built in quill-rifle, **not checked in game**:
 3. **Model**: one skinned mesh on the weapon skeleton, frame +X forward / +Z up, bore at z 0.0414 for rifles. Components
    (mag, scope, suppressor) are their own small drawables.
 4. **Textures**: grey detail diffuse (alpha = palette column) + normal + spec + a 128x32 palette (row = tint).
-   Check the look (below) before anything else: a preview that reads as a toy is not ready.
+   Check the look ([modelling and texture notes](references/model-and-texture.md)) before anything else: a preview that reads as a toy is not ready.
 5. **Export** with Sollumz 2.9.1: it writes GEN8 (`stream/`) and GEN9 (`stream_enhanced/`) natively, no Alchemist.
 6. **Metas**: clone the vanilla entries and change values; **animations**: reuse the vanilla clip sets (below).
 7. **Audio**: ItemAudioSettings -> WeaponSettings -> sounds -> awc (below).
-8. **Assemble, install, test once** with `fivem-local-harness`, fix, quit the game.
-9. **Publish**: own repo + README with previews + release zip; run `repo-licensing` first.
+8. **Verify and hand back.** Install with the [FiveM harness](../fivem-local-harness/SKILL.md) and cold-join.
+   Record the checks and screenshot paths. Rerun affected checks after any fix. Remove test resources and quit the
+   game. Run [review-gate](../review-gate/SKILL.md) and [stop-check](../stop-check/SKILL.md). Send the gate results
+   and render paths to the reviewer named by AGENTS.md.
+
+## Publishing
+
+Publish only when requested. Run `repo-licensing` and follow the requested [PR workflow](../file-pr/SKILL.md)
+for the repo, README previews and release zip.
 
 ## Tools (scripts/)
 
@@ -77,141 +82,9 @@ GTA5_DIR=<GTA V folder, legacy or Enhanced> weapdump.exe <outdir> meta|list|ydr|
 - `scripts/joaat.py name` hashes a name (CodeWalker prints `hash_XXXXXXXX`); `scripts/metaget.py glob needle` greps a dump.
 - Dumps are Rockstar's data: keep them in a local folder that no repo contains.
 
-## Making it look real (what fixed a "looks like Roblox" first pass)
+## Modelling and textures
 
-- **Trace, don't block out.** Crop the reference side photo 2-3x and copy the receiver, stock, handguard and magazine
-  well outlines point by point (a `rp((x, y), ...)` helper that maps crop pixels to game metres). Stacked boxes read as
-  a toy however good the texture is. Model the real interruptions: trigger window, ejection port with a bolt behind it,
-  handle slot, pressed panels, ribs, pins, sling loops, the sight base.
-- **Big soft edges** (stock, handguard, cover): offset the outline itself into rings and cap them (`round_extrude`).
-  The bevel modifier's "clamp overlap" silently shrinks the WHOLE bevel to the smallest neighbouring edge.
-- **Unroll round parts** (tube, scope body) with cylindrical UVs; planar / triplanar projection smears grain and knurl.
-  Knurl only the side faces of a drum, and give each drum axis its own recipe.
-- **Studio preview**: a dark grey sweep, long thin softboxes (they draw a line down every tube), Khronos PBR Neutral,
-  and a non-metallic material whose roughness and specular level come from the spec map, like the game's shader. Flat
-  grey world light makes anything look like plastic.
-- Small things that sell it: a light catch on bevels (brighten texels where the normal turns), AO, broad variation in
-  wood (two noise scales), a mid-grey rather than pure black metal.
-- **Check surface features on 2-3 photos.** A dark side photo hid a suppressor's knurled grip completely, so it was
-  modelled at the wrong end. Crop and enlarge the parts (magazine, sights, optic, trigger group) before modelling them:
-  rib patterns, screws, levers and lens caps only show at that size.
-
-- **Overlay the render on the photo.** Fit a similarity transform (scale, rotation, shift) from 4-6 point pairs that you
-  picked on both images (rear of the stock, the mag well, the trigger guard, the optic), leaving out any part you made
-  longer on purpose; the fitted scale should come out at the expected photo scale (quill-rifle: 0.895 against 0.8965),
-  which proves the model is to size. Then write an outline and a 50 % stack picture: faults show as a few pixels of
-  mismatch you cannot judge by eye. Render ortho with a known px/m (1.12 m over 1920 px = 1714 px/m).
-- **Laminated wood**: draw the ply contour lines from the wood's own side walls (texels with a sideways normal), not
-  from every convex edge, or pins and metal inlets get rings round them. Pale lacquered birch with golden end grain
-  and a red figure beats brown "mould": keep the dirt layer off wood (about a third of the metal's).
-- **Texture recipes use absolute radii** (`r > TUBE_R + 0.0001`): change a part's radius and the knurl, bands or caps
-  that were keyed to it vanish with no error. Re-run the texture step and look whenever geometry radii move.
-- **Compare one area at a time.** Crop the trace photo round the grip, receiver or stock and render the model from the
-  same side at the same framing; look at the two together. Three detail passes judged on whole-gun views missed a grip
-  raked 30 degrees wrong, a receiver rear 2 cm too deep and a trigger-guard leg 2 cm too far back. Get shapes right
-  before adding detail. A crop with a pixel ruler drawn on it gives the outline points directly.
-- **A side overlay proves only the side outline.** quill-rifle's forend matched its side photo within 2 mm and was still
-  wrong: the outline had been pushed straight across into a slab, and the real part has a grooved, swelled underside.
-  When one part "isn't right", find it sold alone (airsoft spare handguards and grips are photographed off the gun),
-  render yours alone at the same angle beside it, trace both end outlines, sketch the cross-section, and show the user
-  the differences **before** building. Those photos are for looking only.
-- **Fix which way up a lone part is from the real gun, before measuring it.** Shops shoot parts in any orientation.
-  quill-rifle read one as upside down, fitted a camera to it with small residuals, and built the whole cross-section
-  inverted: a fit converges either way up, so residuals prove nothing. Find one feature of the part on a photo of the
-  complete rifle (brighten the crop; a hollow or ridge shows as a shaded line) and name top and bottom from that.
-- **A tilted side photo shifts the near face up or down against centre-line parts** (a forend's side is 23 mm nearer
-  the camera than the barrel's outline): offset = 23 mm x sin(tilt), and the direction depends on the tilt. Do not take
-  heights over the barrel from one photo.
-- **Trace from the sharpest photo, not the one you anchored on.** Keep the clean side cut-out for scale, then register a
-  full-size original to it with a similarity transform fitted to a few shared features (`out = a * (x + iy) + b` with
-  complex `a`, `b`; 0.69 px rms) and trace small parts at 8x from the original.
-- **Both sides, against photos of both sides.** A rifle's left and right share almost nothing: never mirror one. Prove
-  which is which against a vanilla weapon's bones (marksman rifle mk2: `Gun_Cock1` is at -Y, so -Y is the right side).
-  Blend the side render over the photo to see outline errors, then show the user both sides and let them circle faults.
-- **Wood against metal:** define the joint's points once, build the metal plate from them and cut the wood with the
-  same list. Two separately traced outlines leave a wavy joint with slivers.
-- **Guards, latches and loops are one closed polygon**, not bars laid end to end: bars show gaps and kinks at each joint.
-- **A stamped receiver cover is not a box:** loft an arch cross-section along a traced top line, rounder or flatter per
-  side. It is usually tighter and rounder than it looks in a side photo.
-- **Nothing may float.** Assert that each lug, notch and pin overlaps the part it sits on, and check no added detail
-  lands on top of another (a pin head on a sight dot, a forend running into the barrel collar). A part added on one
-  side (a swivel ring) must not peek past the outline in the other side's view unless the photo shows it there.
-- A mark painted on a UV island that both sides share shows on both. Make a one-sided mark a small piece of geometry.
-- Wikimedia Commons answers bulk downloads with HTTP 429: ask for its thumbnail sizes, pause between files, and wait
-  when it refuses.
-- **Each gun in a reference photo has its own scale.** Two rifles side by side in one picture differed by 6% (0.523 and
-  0.494 mm per pixel): measure and anchor each one on the same feature (the magazine well's front lip). A part traced at
-  the other gun's scale comes out 5% wrong and reads as "proportions look off".
-- **Real length against Rockstar's.** Vanilla rifles all end the butt at x -0.33 to -0.34 (`NM_Butt_Marker`): they
-  squeeze long stocks. Trace at true length, keep one scale factor for the part behind the receiver, and say that the
-  butt will sink into an aiming ped's shoulder until it is judged in game.
-- **The magazine is seen on its own during a reload.** Find loose-magazine photos and model what the well hides: the
-  neck, feed lips, the top round, catch lugs and floor plate, and cut a cavity in the well.
-- **Offset rounding folds concave corners.** A `round_extrude` radius bigger than the outline's small features (a grip's
-  neck or bottom ledge) leaves flaps: lower the radius, or bury that corner inside the neighbouring part.
-- After a geometry change look at a clay render first (no textures, about a minute) before the ten-minute paint.
-- **Pistol grips are thicker than the stock.** Scale the extruded stock's width up round the grip (quill-rifle: 16%,
-  fading out) and move the pins out with it.
-- **Laminated wood:** light and dark ply bands only where the surface turns (the rounded rims), running parallel to every
-  outline; flat sides are one veneer. Any per-ply term that also reaches the flat side breaks into a seam where the width
-  changes. A red dye line where the rim starts to round reads very well.
-- **A thin raised plate with a small bevel draws a white line** along its whole edge under hard light. If the plate adds
-  under a millimetre, make it an engraved seam instead.
-- **Painted lettering:** blend the grey by coverage, but switch the palette column hard (at half coverage). A blended
-  column passes through whatever columns lie between (bare metal, rubber) and shows as pale 4x4 blocks round each letter.
-- **"Things look wavy"** is aliasing: paint at twice the atlas size and average down (grey, spec, colour and normal by
-  mean over painted texels; the palette column by mean only when its values are within a few columns, else the majority
-  side). Also smooth the baked AO (a gaussian about 1.4 texels): shade baked in 2x2 blocks prints slanted contact
-  shadows as teeth. Keep edge wear narrow; a wide noisy band reads as a ragged edge.
-- Ground-splash dirt that suits a whole rifle reads as leopard print on a magazine: about a third of the strength there.
-
-### Texture layers that turn a clean model into a used gun
-
-Paint per texel from the mesh (position, normal, part id), then stack these on the material recipes:
-
-- **Wear and grime from the real edges.** When rasterising, also save points sampled along every edge sharper than about
-  20 degrees, split into convex and concave. A texel's distance to the nearest (a KD-tree) gives bare metal on outside
-  corners and grime in inside ones. Keep the wear band about 1 mm and gate it with a slow noise (under 100 cycles per
-  metre) so it comes in stretches. A wide band, or a bare/not-bare switch dithered at texel size, looks like peeling
-  paint. At 2,200 px/m that band is only two texels, so ramp towards bare metal part way (about 65%) rather than
-  switching to it: hard chips show as square blocks.
-- **Palette shader and wear:** to show bare steel in every tint, move the worn texel's diffuse alpha to a "bare metal"
-  palette column. Stain patches in wood and painted markings are extra columns the same way.
-- **Palette column order matters.** Mipmaps average the diffuse alpha, so where two materials meet (or wear sits on
-  metal) distant texels land on the columns **between** them. Put materials that touch in neighbouring columns (wood
-  stain, wood, painted metal, steel, bare metal) and fill the palette as linear ramps between column centres, not hard
-  blocks: the average is then a mix of the two, not a third material's colour. A ramp also lets a stain blend. When you
-  write the mips yourself, resize alpha with nearest (and apart from RGB: an RGBA resize premultiplies by it). This is
-  reasoning from how mips work, previewed with the compressed texture; not checked in game.
-- **Preview from the file you ship.** Render the preview from the written compressed DDS, not from the arrays in memory:
-  block compression and alpha-to-column rounding errors only show there.
-- **Stamped and painted marks** go into the normal and diffuse maps, not into geometry: panel grooves, pressed recesses,
-  pin collars, screwdriver slots, witness holes, lettering. Define each in main-frame metres plus a part name and a
-  side, so it survives an atlas repack; draw lettering as a supersampled, blurred mask; mirror it on the left side. All
-  markings invented: no maker names, real model names or national symbols.
-- **Surface grain scales** (cycles per metre of the noise, and depth): hammer paint about 1350 and under 0.04 mm,
-  moulded stipple about 1250 and under 0.08 mm. Coarser or deeper reads as rock or asphalt.
-- Mottling (three noise scales, around 15 percent) and a fine speckle in the spec map: no real surface is one tone.
-- **Use CC0 photo scans, not noise, for grain, scratches and grime** (Poly Haven, ambientCG; record each in a
-  `SOURCES.md`). Sample them per texel by planar projection, prefiltered to the atlas density. Turn scratch scans off
-  level: dead level lines a texel wide render as dashes.
-- **Dirt needs its own colour.** Darkening black metal cannot be seen. Give the palette an earth column (the same in
-  every tint) and put it between wood and dark metal: soft dirt then ramps through natural colours on both. On plastic
-  and rubber, which are not its neighbours, switch texels to it hard, as a fine speckle.
-
-### Field-worn (what reads as used, on quill-rifle)
-
-- Edges: a broken line of bare steel about 1.5 mm, inside a fainter thinned band about 6 mm. Raised ribs wear first.
-- Where it is handled, smooth polished patches (grip, magwell, magazine, levers, caps); on wood, varnish gone to grey
-  brown at heel, toe, cheek and belly, and dark oil on the grip.
-- Story marks: the arc a safety lever scratches between safe and fire, short strokes where a magazine scrapes into
-  the well, powder soot at the muzzle and behind the ejection port, earth packed into corners, stamps and pin gaps,
-  mud on whatever touches the ground.
-- Small raised and cut details in the height map: flush pins with a gap round them, spot welds, ringed proof stamps,
-  part numbers. They cost no triangles.
-- **Noise narrower than 3 or 4 texels shows as square blocks** (it is not the compressor: check the error first).
-  Broad dirt patches read as camouflage: away from corners keep dirt grainy and thin. Knocks in wood made from plain
-  thresholded noise look like water drops: stretch them along the grain and keep them to edges and the underside.
+Open the [modelling and texture reference](references/model-and-texture.md) for shape checks, wear and atlas packing.
 
 ### Normal maps
 
@@ -224,24 +97,6 @@ Paint per texel from the mesh (position, normal, part id), then stack these on t
   towards the half-way normal, part by part. Add the height-field detail on top. This did more for realism than any
   painted layer.
 - Measure it: a map where only a few percent of texels tilt more than 10 degrees is flat, whatever it looks like.
-
-### The 1024 atlas (measured on quill-rifle, `blender/uvs.py`)
-
-- One island per part and facing direction, packed by the **real outline** (bitmask packer, 90 degree turns), mirrored
-  halves sharing one island (not parts with one-sided lettering).
-- Leave out what cannot be seen. Test visibility with rays long enough to clear the gun (0.6 m): a 2 cm test calls the
-  inside of a suppressor visible and it takes atlas space.
-- **Surfaces lying one behind another in one projection need separate islands**, and the rasteriser needs a depth test
-  (outermost wins, shared parts always painted from one side). Without this, 10% of the visible rifle showed another
-  surface's paint: blotches that read as bad art but were a bug.
-- **Check it in the build:** sample points on the visible triangles, read the position the texel was painted for, fail
-  above 2% mismatch. Nothing like this shows on a whole-gun render.
-- **Compress with `scripts/bc.py`**, not Pillow: Pillow's DXT encoder was off by up to 39 grey levels and 21 in alpha.
-- Result: 2,100 px/m on a one-piece rifle at 1024, 2,900 once the stock became its own component with its own atlas.
-  Vanilla rifles measure 2,600 to 2,900 px/m.
-- Cast AO with your own rays from the texel positions (no Cycles bake: mirrored and packed-over faces fight).
-- **Judge by crops.** Render one area close up, before and after, and compare numbers against vanilla. Whole-gun renders
-  hid all of the above.
 
 ### What Rockstar spends (measured: Mk2 sniper and carbine, weapdump)
 
@@ -259,10 +114,9 @@ game, so treat as open: whether held weapons are in the ray-traced scene at all;
 darkening crevices twice; grooves that exist only in the normal map not casting ray-traced shadows; cutout netting.
 Test RT off vs on next to a vanilla Mk2. `+hi.ytd` for an add-on weapon is also untried.
 
-**Limits that are not the game's:** 25k triangles is the user's. No published hard triangle or
-texture-size cap for a weapon. What bites: FiveM warns per streamed file above 16 MiB (a 4096 DXT5 with mips is
-21 MiB, a 2048 is 5.3, a 1024 is 1.3); Enhanced takes at most 128 geometries a file; Sollumz splits a geometry at
-65,535 vertices. Sources: docs.sollumz.org "Asset conversion for GTAV Enhanced", fivemdocs.com/reference/limits.
+**Streaming and export limits.** FiveM warns per streamed file above 16 MiB. A 4096 DXT5 with mips is
+21 MiB, a 2048 is 5.3 MiB and a 1024 is 1.3 MiB. See the [shared Sollumz reference](../blender/references/gta5-sollumz.md)
+for the observed Enhanced limit of 127 geometries per drawable model. Sollumz splits a geometry at 65,535 vertices.
 
 Their detail is in the **normal map** (stamped panel lines, screws, rails, grip patterns) and a mottled diffuse and spec,
 not in resolution. A flat normal map with even noise reads as plastic at any size. Names have no underscore before mk2:
@@ -271,10 +125,9 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
 ### Triangle budget
 
 - Agree one number for the **gun as carried** (body + scope + biggest magazine + biggest barrel, `_hi`) and make the
-  build fail above it, or each detail pass creeps past it. quill-rifle: 25,000 (above Rockstar's, the user's choice);
-  24.2k after three detail passes; raised to 26,000 when the light slot was added. A new part in a slot costs only what
-  it adds over the biggest part already in that slot, so give each slot a ceiling and make the build print the biggest
-  per slot (quill-rifle, hi tris: stock 5,098, handguard 896, barrel 2,764, magazine 2,384, scope 6,057).
+  build fail above it. For example, one build agreed on 25,000 triangles and raised the budget to 26,000 when it
+  added a light slot. A new part costs what it adds over the biggest part already in its slot. Give each slot a
+  ceiling and make the build print its highest count.
 - Spend it on the outline (round stock, handguard and tube edges, scope turrets), not on repeated small parts: a pressed
   magazine rib is a truncated prism with a sharp edge, far cheaper than a bevelled box and it reads the same.
 - **Check once under one hard light** as well as the softboxes. The game is nearer to a single sun: detail that only the
@@ -306,7 +159,7 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
   drawables** by (where the part belongs on your body) - (the bone), and shift their collision boxes the same. Rotation
   tracks are static vanilla values too; the trigger track turns `Gun_Trigger_Pr` about 39 degrees, so a long trigger
   skinned to it swings visibly: weight it to `Gun_Main_Bone` if the blade is not short and close to the pivot.
-  (`quill-rifle/blender/spec.py` has `BONES`, `VISUAL` and `SHIFT`.)
+  Keep the vanilla bone positions and the mesh and collision offsets in the project build spec.
 - Different bone names escape the clips: a bone the clips do not know stays at its rest position, but the game looks up
   `Gun_*` / `WAP*` names itself (attach points name their bone in weaponcomponents.meta, so attach bones could be renamed;
   not tested).
@@ -324,13 +177,11 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
 - Every vertex group must be a bone of that drawable's skeleton (a component has ONE). Sollumz only warns ("unknown
   vertex groups") and exports anyway: assert it in the build.
 
-### Attachments beyond the first set (quill-rifle, `blender/attach.py`)
+### Attachments beyond the first set
 
 - One registry table (key, family file, slot group, atlas size, tinted shader, muzzle) feeds every consumer: the
-  drawable list, bones, AO, textures, export, metas, the client's `/quill` words and the text labels. A family file
-  or builder that is missing is skipped, so a half-written set still builds; `attach.available()` reads the source so
-  plain Python (metas, build script) needs no Blender. Name a module clash early: `genmeta.py` already had a function
-  called `attach`.
+  drawable list, bones, AO, textures, export, metas, client commands and labels. Skip an unfinished family if its
+  file or builder is missing. Keep registry reads available in plain Python for the build and meta scripts.
 - **Lens and reticle parts** keep out of the atlas: they carry their own UV layer and a `kind` ("lens" glass, "emit"
   lit reticle / bulb). Join the atlas parts first (rasterise, AO, edge points on those only), then join the special
   parts and tag each face's material index from a face attribute (join order is not your list order). In the export,
@@ -362,13 +213,12 @@ fxmanifest: `WEAPONINFO_FILE`, `WEAPONCOMPONENTSINFO_FILE`, `WEAPON_METADATA_FIL
   Found sets: Ballistic, Default, MP_F_Freemode, FirstPerson, FirstPersonAiming, FirstPersonRNG, FirstPersonScope, Fat,
   SuperFat, Female, GangFemale. Reusing the clips means the weapon **stands, aims, fires, reloads and crouches like the
   donor rifle**; its weapon-bone clips are the ones whose tracks matter above.
-- `tools/genmeta.py` in quill-rifle writes all four from a local dump, so nothing from Rockstar's files is pasted by hand.
+- Generate all four meta files from a local vanilla dump so the build can reproduce them.
 
 - **Barrel lengths.** The Mk II barrels are plain `CWeaponComponentInfo` entries (`AttachBone` `AAPBarrel`): the muzzle
   does not move. When the length changes, clone the suppressor instead (`COMPONENT_AT_AR_SUPP`,
   `CWeaponComponentSuppressorInfo`): its drawable has `AAPSupp` plus a child bone `Gun_SuMuzzle` (tag 19851, turned
-  180 degrees about X) at the tip, and `<MuzzleBone>Gun_SuMuzzle</MuzzleBone>` puts the flash there. quill-rifle hangs
-  three lengths on `WAPSupp`, one flagged default. Add `ApplyWeaponTint` true and the palette shader if the tint should
+  180 degrees about X) at the tip, and `<MuzzleBone>Gun_SuMuzzle</MuzzleBone>` puts the flash there. For multiple lengths, reuse `WAPSupp` and flag one component as the default. Add `ApplyWeaponTint` true and the palette shader if the tint should
   colour the part.
 - **Swappable stock / two weapons from one platform.** The stock is a component on the weapon's `WAPGrip` bone (vanilla
   name, unused on a rifle without a foregrip), modelled in the main frame and shifted by minus the bone. Entry: clone
@@ -396,13 +246,13 @@ npc settings) -> `WeaponSettings` cloned from `w_rfl_assault_player` / `_npc` wi
 `AutoSound` replaced -> a `RetriggeredOverlappedSound` (delay = fire interval) -> `MultitrackSound` -> `RandomizedSound`
 -> `SimpleSound`s in a wave container `dlc_x/x.awc` named in the dat54 `ContainerPaths` (`DLC_X\x`). Reload, rattle,
 pickup and impact keep vanilla sounds. Version 67865932 for dat151 and dat54. CodeWalker's `XmlRel` / `XmlAwc` build the
-files from XML (`tools/audiobuild` in quill-rifle; read the built rel back to prove it). Wave: mono PCM16 44.1 kHz
+files from XML. Read the built rel back to check it. Wave: mono PCM16 44.1 kHz
 synthesised with numpy (gas puff, thump, action clacks, room tail, 4 variations).
 
 ## Packaging
 
 ```
-quill_rifle/  fxmanifest.lua  client.lua (labels + test command)  meta/*.meta
+weapon_addon/  fxmanifest.lua  client.lua (labels + test command)  meta/*.meta
               stream/ (legacy GTA V gen8)  stream_enhanced/ (GTA V Enhanced gen9)  sfx/dlc_x/x.awc  audio/*.rel
 ```
 
@@ -419,7 +269,7 @@ normal and unrelated. Keep each file under 16 MiB.
 | model sideways or huge | frame: +X forward, +Z up, metres |
 | left hand floats | `Gun_GripL` / `WAPGrip` moved, or `LeftHandIkOffset` not tuned |
 | no shot sound / vanilla sound | `Audio` hash mismatch, awc container path, wavepack data_file |
-| edges, lettering or slanted shadows look wavy | no supersampling; AO baked in blocks (see "Making it look real") |
+| edges, lettering or slanted shadows look wavy | no supersampling; AO baked in blocks (see [modelling and texture notes](references/model-and-texture.md)) |
 | a ydr 3 MiB big | textures embedded: `embedded = False` and ship a ytd |
 | join crash, `Pool Full, Size == 470` | component pool: `increase_pool_size "CWeaponComponentInfo" 2048` |
 | join crash "Oh no, we crashed" with data files on, fine without them | bad weapon meta: switch the `data_file` lines off one at a time |
@@ -442,6 +292,5 @@ normal and unrelated. Keep each file under 16 MiB.
 
 ## Not verified yet (update after the in-game test)
 
-Nothing here has passed an in-game test. The last attempt crashed on join (access violation, data files on; fine with
-streamed files only) and the fix has not been tried. Hold, fire and reload animations, the component attach positions,
-the barrels, tints, sound, left-hand IK, first-person offsets, scope FOV and the attach-bone rename idea are all unchecked.
+Check hold, fire and reload animations, component attach positions, barrels, tints, sound, left-hand IK,
+first-person offsets and scope FOV in game. Attach-bone renaming is unverified.
