@@ -15,7 +15,8 @@ early in-game tests of a grey box are wasted restarts (the user's rule).
 
 Companion skills: `blender` (Blender 5 + Sollumz facts), `fivem-prop-workflow` (mapscan, ydr/ytd/ytyp basics, Alchemist),
 `fivem-vehicle-workflow` (same "check vanilla" method, audio file formats), `fivem-local-harness` (drive the game for the
-one test), `repo-licensing` (before publishing), `parts-library` (reusable custom parts), `stop-check` (exit gate).
+one test), `repo-licensing` (before publishing), and `stop-check` (exit gate).
+For reusable custom parts, use the `asset-library` skill (if installed).
 
 **Texture sizes: game defaults.** Use the size vanilla uses for the same kind of asset (check a vanilla one first); no cap of our own.
 
@@ -56,12 +57,12 @@ The following skin recipe is **unverified in game**:
 7. **Audio**: ItemAudioSettings -> WeaponSettings -> sounds -> awc (below).
 8. **Verify and hand back.** Install with the [FiveM harness](../fivem-local-harness/SKILL.md) and cold-join.
    Record the checks and screenshot paths. Rerun affected checks after any fix. Remove test resources and quit the
-   game. Run [review-gate](../review-gate/SKILL.md) and [stop-check](../stop-check/SKILL.md). Send the gate results
+   game. Run `review-gate` (if installed) and `stop-check` (if installed). Send the gate results
    and render paths to the reviewer named by AGENTS.md.
 
 ## Publishing
 
-Publish only when requested. Run `repo-licensing` and follow the requested [PR workflow](../file-pr/SKILL.md)
+Publish only when requested. Run `repo-licensing` and follow the requested PR workflow (`file-pr`, if installed)
 for the repo, README previews and release zip.
 
 ## Tools (scripts/)
