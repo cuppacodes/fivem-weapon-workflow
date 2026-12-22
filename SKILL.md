@@ -1,17 +1,17 @@
 ---
 name: fivem-weapon-workflow
-description: Build or fix add-on weapons for FiveM / GTA V Enhanced the way Rockstar builds theirs - a weapon is a skinned .ydr (not a yft) with the game's weapon skeleton, a palette shader for tints, separate magazine / scope / suppressor component drawables, box collision, weapons.meta + weaponcomponents.meta + weaponarchetypes.meta + weaponanimations.meta, an audio chain (dat151 / dat54 / awc), and vanilla animation clips that overwrite the weapon's bone positions. Includes CodeWalker tools that dump any vanilla weapon (ydr, ytd, ycd clips, metas, audio) to check against, the animation-track rule that decides where bones may sit, the legal checklist for a real-gun-inspired weapon, a symptom table, and the order to build one from references to a tested resource (publish only when asked). Use when making or fixing a FiveM weapon (model, textures, tints, magazines, scopes, sound, reload / fire animations, weapon metas, weapon wheel, ammo) or when unsure how Rockstar does something on their guns; dump vanilla instead of guessing.
+description: Build or fix add-on weapons for FiveM / GTA V Enhanced the way Rockstar builds theirs - a skinned .ydr on the game's weapon skeleton, bones at the positions the vanilla clips write, palette tints, separate magazine / scope / barrel / stock components, patterned skins, box collision, the four weapon metas, the audio chain (dat151 / dat54 / awc) and packaging. Includes CodeWalker tools that dump any vanilla weapon (ydr, ytd, ycd clips, metas, audio) to check against, texture and normal map notes, a legal checklist for a real-gun-inspired weapon and a symptom table. Use when making or fixing a FiveM weapon (model, textures, tints, attachments, camo, sound, reload / fire animations, weapon metas, weapon wheel, ammo, component pool crash) or when unsure how Rockstar does something on their guns; dump vanilla instead of guessing.
 ---
 
 # FiveM weapon workflow
 
 Settle weapon conventions against Rockstar's own guns, not forum lore. The facts below were measured from vanilla
 assault rifle dumps (`w_ar_assaultrifle`, its mags, its clip dictionaries, its metas and audio) with the bundled
-`weapdump` tool. Project-specific build scripts and the worked rifle example belong in the private project repo.
+`weapdump` tool. Anything marked "not checked in game" comes from files and Blender only.
 
 **Rockstar's way is the default.** Before inventing a structure, dump the vanilla weapon of the same kind and copy it;
 deviate only for a measured reason. **Test in game once, when the weapon already looks right in a textured preview**:
-early in-game tests of a grey box are wasted restarts (the user's rule).
+early in-game tests of a grey box are wasted restarts.
 
 Companion skills: `blender` (Blender 5 + Sollumz facts), `fivem-prop-workflow` (mapscan, ydr/ytd/ytyp basics, Alchemist),
 `fivem-vehicle-workflow` (same "check vanilla" method, audio file formats), `fivem-local-harness` (drive the game for the
@@ -20,7 +20,7 @@ For reusable custom parts, use the `asset-library` skill (if installed).
 
 **Texture sizes: game defaults.** Use the size vanilla uses for the same kind of asset (check a vanilla one first); no cap of our own.
 
-**Modular by default (user rule, every weapon): players must be able to make the gun theirs.** Ship swappable parts
+**Modular by default: players must be able to make the gun theirs.** Ship swappable parts
 (each kind the gun naturally has: magazine, barrel or muzzle, stock, handguard or grip, optic) and skins (the 8 palette
 tints at least, plus patterned skins). Plan them at the design step so the model is split at those joints. A patterned
 skin the way the game does it: a `CWeaponComponentVariantModelInfo` on the `gun_root` attach point (`CreateObject`
@@ -33,7 +33,9 @@ The following skin recipe is **unverified in game**:
   for wood and its stain), so bare metal, dirt and stamped marks show through. Compute the pattern from the position on
   the gun so it runs across parts.
 - Export the same blend again per skin as `<model>_<skin>` (+ `_hi`) with its own texture set. Each skin adds every
-  painted model's textures again. Check the resource size across both generations.
+  painted model's textures again: two skins over 8 models took one resource from 28 to 65 MB (both generations).
+- A skin can swap at most 7 parts, so choose which ones it covers. Extra attachments and optics stay as issued and share
+  one texture dictionary across all skins.
 
 **How many attachments fit** (read from the game's weapon metas, Dec 2026; none of it pushed to its limit in game):
 - At most **7 attach points** on any vanilla weapon (Mk2 rifles use all 7), and **11 parts on one point** (their camos).
@@ -52,7 +54,7 @@ The following skin recipe is **unverified in game**:
    (mag, scope, suppressor) are their own small drawables.
 4. **Textures**: grey detail diffuse (alpha = palette column) + normal + spec + a 128x32 palette (row = tint).
    Check the look ([modelling and texture notes](references/model-and-texture.md)) before anything else: a preview that reads as a toy is not ready.
-5. **Export** with Sollumz 2.9.1: it writes GEN8 (`stream/`) and GEN9 (`stream_enhanced/`) natively, no Alchemist.
+5. **Export** with Sollumz (2.9.1 checked): it writes GEN8 (`stream/`) and GEN9 (`stream_enhanced/`) natively, no Alchemist.
 6. **Metas**: clone the vanilla entries and change values; **animations**: reuse the vanilla clip sets (below).
 7. **Audio**: ItemAudioSettings -> WeaponSettings -> sounds -> awc (below).
 8. **Verify and hand back.** Install with the [FiveM harness](../fivem-local-harness/SKILL.md) and cold-join.
@@ -76,11 +78,13 @@ GTA5_DIR=<GTA V folder, legacy or Enhanced> weapdump.exe <outdir> meta|list|ydr|
 
 - `weapdump <out> meta` dumps the weapon metas; `list <pattern>` finds archives; `ydr w_ar_assaultrifle`, `ytd`, `ycd
   weapons@rifle@hi@assault_rifle`, `rel` (audio dat files), `awc` (sound banks) dump to XML. `file <path>...` (no type word; the extension decides)
-  reads back a **local** file: use it on your own export to prove the bones, shader and textures are what you meant.
+  reads back a **local** gen8 file (gen9 does not load): use it on your own export to prove the bones, shader and
+  textures are what you meant.
 - `scripts/weapinfo.py file.ydr.xml [--bones] [--params]` summarises a ydr dump (bbox, shader and textures, bones with
   tags and flags, tris, collision).
 - `scripts/ycdtracks.py file.ycd.xml` lists, per clip, which weapon bones get a translation track and its values.
 - `scripts/joaat.py name` hashes a name (CodeWalker prints `hash_XXXXXXXX`); `scripts/metaget.py glob needle` greps a dump.
+- The texture scripts need `numpy`, `scipy` and `Pillow` in the Python that runs them.
 - Dumps are Rockstar's data: keep them in a local folder that no repo contains.
 
 ## Modelling and textures
@@ -189,13 +193,22 @@ not in resolution. A flat normal map with even noise reads as plastic at any siz
   read the face indices BEFORE `me.materials.clear()` and set them again after: clearing the slots zeroes them.
   Vanilla's own: lens `weapon_normal_spec_alpha` (specularFalloffMult 40, fresnel 0.6, tiny RGBA + flat normal + gloss
   maps), reticle `weapon_emissivestrong_alpha` (one DiffuseSampler, emissiveMultiplier 16, texel about 198,77,0,255).
+  Cut an opening in the lens and fill it with the reticle quad on the same corner vertices, so two see-through faces
+  never lie on top of each other. Dot brightness and alpha sorting are not checked in game.
   A 16 x 16 DXT texture is enough for a flat colour. Check by re-importing the exported ydr with Sollumz
   (`bpy.ops.sollumz.import_assets`) and listing each material's shader and face count.
 - Flashlight: clone `COMPONENT_AT_AR_FLSH` (CWeaponComponentFlashLightInfo; bones AAPFlsh, Gun_FLMuzzle, Bulb_Off,
-  Bulb_On; shaders `default` for the bulb, `normal_spec`). Camouflage netting is solid cloth skin painted with the
-  three camo palette slots, not see-through mesh.
-- Unused vanilla attach bones to hang more parts on: `WAPCover` (identity rotation, same spot as `WAPFlshLasr`),
-  `WAPFlshLasr`, `gun_root`. Never tried in game; `gun_gripr` is a rotated hand bone, do not use it.
+  Bulb_On; shaders `default` for the bulb, `normal_spec`). Write your own beam values instead of keeping the donor's. A
+  laser module without a script is looks only. Camouflage netting is solid cloth skin painted with the three camo palette
+  slots, not see-through mesh.
+- Unused vanilla attach bones to hang more parts on: `WAPCover` (identity rotation, same spot as `WAPFlshLasr`; the
+  component's bone is `AAPCover`), `WAPFlshLasr`, `gun_root`. Not checked in game; `gun_gripr` is a rotated hand bone, do
+  not use it.
+- **Test every combination that can be mounted together** (each light against each handguard, each sight on the rail):
+  only the mounting foot may enter the other part. Side views hide a part mounted on the far side, so render it from the
+  inside too.
+- A component's mesh is shifted by its attach bone at export. Aim a close-up camera at the shifted mesh's own bounds, not
+  at the coordinates in the part's build code, or the render is empty.
 
 ## Metas
 
@@ -229,10 +242,10 @@ fxmanifest: `WEAPONINFO_FILE`, `WEAPONCOMPONENTSINFO_FILE`, `WEAPON_METADATA_FIL
   `SlotNavigateOrder` / `SlotBestOrder`: a vanilla slot name means giving yours takes that vanilla weapon away.
   AO: bake the body without a stock (the other one leaves that surface open) and each stock against the body.
   None of this has been checked in game.
-- **A swappable handguard** is the same kind of part on `WAPFlshLasr` (drawable root bone `AAPFlsh`, the flashlight's
-  attach point, unused on a rifle without a light): same generic `CWeaponComponentInfo` entry with `AttachBone` changed.
-  Keep what shows through its cut-outs but belongs to the gun (the barrel) in the body. Not checked in game.
-- `kit.join` with one object after a boolean fails on a `None` in `view_layer.objects`: call `view_layer.update()` first.
+- **A swappable handguard** is the same kind of part on `WAPCover` (`AttachBone` `AAPCover`), which leaves
+  `WAPFlshLasr` / `AAPFlsh` free for a light: same generic `CWeaponComponentInfo` entry with `AttachBone` changed. Keep
+  what shows through its cut-outs but belongs to the gun (the barrel) in the body. Not checked in game.
+- Joining objects right after a boolean can fail on a `None` in `view_layer.objects`: call `view_layer.update()` first.
 - **Component pool.** Each component takes a slot of the client's `CWeaponComponentInfo` pool, and a server with many
   add-on weapons is near the cap: the join crashes with `Pool Full, Size == 470` (pool hash `0xBAE33CCF`). Fix in
   server.cfg: `increase_pool_size "CWeaponComponentInfo" 2048` (restart the server).
@@ -260,6 +273,15 @@ weapon_addon/  fxmanifest.lua  client.lua (labels + test command)  meta/*.meta
 A streamed `ydr` / `ytd` needs a full game quit + rejoin, not a resource restart. Escrow error 1007 in boot logs is
 normal and unrelated. Keep each file under 16 MiB.
 
+- **A test command that gives the weapon stays off by default** (behind a convar such as `setr myweapon_demo 1`), and its
+  model-load loop has a timeout: a missing file must not hang the client.
+- Check before release: every label key in the metas is registered in `client.lua`, and both stream folders hold every
+  model and dictionary named in `weaponarchetypes.meta`.
+- **Changing only a painted mark in a finished build:** rebuild that one dictionary in both generations and leave every
+  `.ydr` alone. First list which dictionaries the mark is painted in (optics that share a casting share the mark), then
+  compare old and new textures: only the pixels round the mark may differ.
+- For inventory and shops on a WHIP server: `fivem-whip` (if installed), `references/gunny-weapons.md`.
+
 ## Symptom table
 
 | Symptom | Likely cause |
@@ -275,21 +297,10 @@ normal and unrelated. Keep each file under 16 MiB.
 | join crash, `Pool Full, Size == 470` | component pool: `increase_pool_size "CWeaponComponentInfo" 2048` |
 | join crash "Oh no, we crashed" with data files on, fine without them | bad weapon meta: switch the `data_file` lines off one at a time |
 
-## Pistols (measured on vanilla, Dec 2026, not built yet)
+## Pistols
 
-- Template for a modern pistol: **Pistol Mk2** (`w_pi_pistolmk2`, 14 bones, 4,964 tris `_hi`; Pistol .50 4,462, XM3 4,525,
-  Combat 2,299). Bones in `Gun_Root` axes (`Gun_Main_Bone` cancels the grip rotation): `Gun_Cock1` (the slide) -0.018, 0, 0.034;
-  `Gun_Hammer` -0.082, 0, 0.025; `Gun_Trigger_Pr` -0.013, 0, 0.009; `Gun_Muzzle` 0.1215, 0, 0.0423; `WAPClip` -0.054, 0, 0.023;
-  `WAPFlshLasr` 0.068, 0, 0.011; `WAPSupp` 0.111, 0, 0.042; `WAPScop` 0.026, 0, 0.0605; `WAPScop_2` (child of the slide) the same
-  place. No `WAPGrip` / `WAPCover` on pistols. Hand bone `Gun_GripR` -0.118, -0.016, -0.048.
-- Clips: `weapons@pistol@pistol` has only `w_fire` (12 frames): `Gun_Cock1` x goes from -0.0184 to -0.0782 (6 cm back) and returns;
-  every other bone is static. Reload (`weapons@pistol@pistol_str`, 225 frames) animates `WAPClip` and `Gun_Cock1`; hammer static.
-- Mk2 attach points: clip (6 clips), `WAPScop` (`COMPONENT_AT_PI_RAIL`), `WAPFlshLasr` (flashlight), `WAPSupp` (suppressor, comp),
-  `WAPScop_2` (slide camo, rides on the slide), `gun_root` (body camo). Components are tiny: mags 66-98 tris with 256x512 textures,
-  suppressor 144, comp 312, light 450, rail 1,225-2,146. Stats template: clip 12 (16), damage 32, time between shots 0.37, clipset
-  `weapons@pistol@pistol`, audio `AUDIO_ITEM_PISTOL_MK2`. Textures: 1024 diffuse / normal / spec, palette 128x32.
-- A pistol whose top rail does not move (fixed sights, sides of the slide reciprocate): skin the rail and sights to `Gun_Main_Bone`
-  and only the side plates to `Gun_Cock1`; the plates must stay solid at 6 cm back.
+Bones, slide travel, attach points and part budgets: [references/pistols.md](references/pistols.md). Read it before
+modelling one; the rifle bone values above do not apply.
 
 ## Not verified yet (update after the in-game test)
 

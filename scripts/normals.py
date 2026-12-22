@@ -1,7 +1,7 @@
 """Tangent-space normal maps: small relief from a height field, plus rounded edges taken from the real geometry.
 
 Worked in GL form (green = up the image) and flipped to DirectX (green = down) only when encoded: that is what GTA reads
-(Sollumz inverts green to preview its textures). `python tools/normals.py` runs the self-check.
+(Sollumz inverts green to preview its textures). `python normals.py` runs the self-check.
 """
 import numpy as np
 from scipy.spatial import cKDTree

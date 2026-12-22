@@ -73,5 +73,7 @@ def summarise(path, bones=False, params=False):
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    if not a:
+        sys.exit(__doc__)
     for p in a:
         summarise(p, "--bones" in sys.argv, "--params" in sys.argv)

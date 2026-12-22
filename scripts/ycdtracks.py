@@ -16,7 +16,8 @@ def pjw(n):
 
 
 NAMES = ("Gun_Root Gun_GripR Gun_Main_Bone Gun_Trigger_Pr Gun_Cock1 Gun_Safety Gun_VFX_Eject Gun_Muzzle "
-         "WAPClip WAPSupp WAPFlshLasr WAPGrip WAPCover WAPScop NM_Butt_Marker Gun_GripL").split()
+         "WAPClip WAPSupp WAPFlshLasr WAPGrip WAPCover WAPScop NM_Butt_Marker Gun_GripL "
+         "Gun_Hammer WAPScop_2").split()
 TAGS = {(0 if n == "Gun_Root" else pjw(n) % 0xFE8F + 0x170): n for n in NAMES}
 
 
@@ -38,4 +39,6 @@ def main(path):
             print(f"  {TAGS.get(bid, bid)!s:16} {typ:16} {val}")
 
 
+if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+    sys.exit(__doc__)
 main(sys.argv[1])

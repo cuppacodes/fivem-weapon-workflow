@@ -22,9 +22,6 @@
   longer on purpose; the fitted scale should come out at the expected photo scale,
   which proves the model is to size. Then write an outline and a 50 % stack picture: faults show as a few pixels of
   mismatch you cannot judge by eye. Render ortho with a known px/m (1.12 m over 1920 px = 1714 px/m).
-- **Laminated wood**: draw the ply contour lines from the wood's own side walls (texels with a sideways normal), not
-  from every convex edge, or pins and metal inlets get rings round them. Pale lacquered birch with golden end grain
-  and a red figure beats brown "mould": keep the dirt layer off wood (about a third of the metal's).
 - **Texture recipes use absolute radii** (`r > TUBE_R + 0.0001`): change a part's radius and the knurl, bands or caps
   that were keyed to it vanish with no error. Re-run the texture step and look whenever geometry radii move.
 - **Compare one area at a time.** Crop the trace photo round the grip, receiver or stock and render the model from the
@@ -69,10 +66,13 @@
 - **Offset rounding folds concave corners.** A `round_extrude` radius bigger than the outline's small features (a grip's
   neck or bottom ledge) leaves flaps: lower the radius, or bury that corner inside the neighbouring part.
 - After a geometry change look at a clay render first (no textures, about a minute) before the ten-minute paint.
-- **Pistol grips are thicker than the stock.** Scale the extruded stock's width up round the grip and taper the change into the stock and move the pins out with it.
-- **Laminated wood:** light and dark ply bands only where the surface turns (the rounded rims), running parallel to every
-  outline; flat sides are one veneer. Any per-ply term that also reaches the flat side breaks into a seam where the width
-  changes. A red dye line where the rim starts to round reads very well.
+- **Pistol grips are thicker than the stock.** Scale the extruded stock's width up round the grip, taper the
+  change into the stock and move the pins out with it.
+- **Laminated wood:** light and dark ply bands only where the surface turns (the rounded rims), parallel to every outline;
+  flat sides are one veneer. Take them from the wood's own side walls (texels with a sideways normal), not from every
+  convex edge, or pins and metal inlets get rings round them. Any per-ply term that also reaches the flat side breaks into
+  a seam where the width changes. Pale lacquered birch, golden end grain, a red figure and a red dye line where the rim
+  starts to round beat brown "mould": keep dirt on wood to about a third of the metal's.
 - **A thin raised plate with a small bevel draws a white line** along its whole edge under hard light. If the plate adds
   under a millimetre, make it an engraved seam instead.
 - **Painted lettering:** blend the grey by coverage, but switch the palette column hard (at half coverage). A blended

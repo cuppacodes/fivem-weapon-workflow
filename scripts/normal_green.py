@@ -1,11 +1,13 @@
 """Which way does green point in a normal map? A real bump map is a height field, so its slopes must not curl:
-with the right sign for green, d(slope_x)/d(row) and d(slope_y)/d(col) cancel. python -P greendir.py map.dds ..."""
+with the right sign for green, d(slope_x)/d(row) and d(slope_y)/d(col) cancel. python normal_green.py map.dds ..."""
 import sys
 
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 
+if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    sys.exit(__doc__)
 for path in sys.argv[1:]:
     a = np.asarray(Image.open(path).convert("RGB"), np.float32) / 127.5 - 1.0
     x, y = a[..., 0], a[..., 1]

@@ -23,10 +23,12 @@ snippet or press summary only. Re-read the live pages before a public release.
 - Real guns appear in games under the artistic-relevance reasoning of Rogers v. Grimaldi; AM General v. Activision (the
   Humvee case) went the game's way. Check rights in maker names, logos, proof marks and serials before release.
   Rights in the firearm's shape remain unresolved here.
-- Whether names such as VSS / Vintorez / Tula / KBP are registered trademarks was **not** verified (USPTO, EUIPO and
-  Rospatent not reached). Copyright / design protection of a firearm's outline was **not** verified. Working rule (own
+- Whether real model and maker names are registered trademarks was **not** verified (USPTO, EUIPO and Rospatent not
+  reached): look yours up. Copyright / design protection of a firearm's outline was **not** verified. Working rule (own
   guidance, unsourced): build from your own measurements of public dimensions, give the weapon your own name and
-  textures, put no maker marks on the model. Have a lawyer look at the design question before a public release.
+  textures, put no maker marks on the model. **Small painted figures count too:** a magnification, calibre or model number
+  copied off the real optic or receiver is that product's marking. Invent your own.
+  Have a lawyer look at the design question before a public release.
 
 ## Reference photos
 
@@ -40,10 +42,14 @@ snippet or press summary only. Re-read the live pages before a public release.
 
 1. Single-player / no online or multiplayer code that interferes with the game's services.
 2. Free: no sales, tiers or virtual currency.
-3. Name free of "Rockstar", "GTA", "FiveM", any maker or product name (no "VSS" / "Vintorez" in a Vintorez-style build).
+3. Name free of "Rockstar", "GTA", "FiveM", any maker or product name, including the real gun yours resembles.
 4. No Rockstar file, texture, mesh or dump in the repo or its history (`repo-licensing` scan). Clip-set names, bone names
    and meta values are numbers and names needed to interoperate; the repo ships none of the game's meshes or textures.
 5. Model, textures and sound are your own (procedural or recorded by you); no maker marks anywhere.
 6. README says it is not affiliated with Rockstar, Take-Two or Cfx.re, ships no game files, and needs a game copy.
 7. Reference photos credited, not shipped.
-8. Support pages read live; trademark databases checked; design question reviewed by a lawyer.
+8. Metas: replace the donor weapon's own tuning blocks (damage, recoil, flashlight beam) with your values. Clip sets, bone
+   names, ammo types and effect names must stay, the game looks them up.
+9. No user names, drive paths or server names in the text files or inside the binaries (inflate the `RSC7` files first:
+   a plain search does not see into them).
+10. Support pages read live; trademark databases checked; design question reviewed by a lawyer.

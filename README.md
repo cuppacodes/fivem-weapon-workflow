@@ -6,8 +6,8 @@ the audio chain, packaging, a legal checklist for real-gun-inspired designs, a s
 that dump any vanilla weapon to check against.
 
 It is packaged as a [Claude Code](https://claude.com/claude-code) skill: [SKILL.md](SKILL.md) is the full manual, and
-it reads fine as a plain guide too. The worked example, an original rifle with every build script, is not public yet, and
-the guide has not passed an in-game test: see "Not verified yet" at the end of SKILL.md.
+it reads fine as a plain guide too. The guide has not passed an in-game test: see "Not verified yet" at the end of
+SKILL.md.
 
 ## Install
 

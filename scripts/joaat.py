@@ -15,5 +15,7 @@ def joaat(s: str) -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        sys.exit(__doc__)
     for a in sys.argv[1:]:
         print(a, "hash_%08X" % joaat(a), joaat(a))
