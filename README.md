@@ -2,7 +2,7 @@
 
 Add-on weapons for FiveM / GTA V Enhanced, built the way Rockstar builds theirs: the weapon skeleton and why its bone
 positions must match the game's animation clips, palette tints, magazine and scope components, the four weapon metas,
-the audio chain, packaging, a legal checklist for real-gun-inspired designs, a symptom table, and CodeWalker.Core tools
+packaging, a legal checklist for real-gun-inspired designs, a symptom table, and CodeWalker.Core tools
 that dump any vanilla weapon to check against.
 
 It is packaged as a [Claude Code](https://claude.com/claude-code) skill: [SKILL.md](SKILL.md) is the full manual, and
@@ -18,6 +18,8 @@ git clone https://github.com/cuppacodes/fivem-weapon-workflow ~/.claude/skills/f
 The skill folder must be named `fivem-weapon-workflow`.
 
 ## Companion skills
+
+For sound effects and FiveM audio setup see [sound-design](https://github.com/cuppacodes/sound-design).
 
 These skills point at each other by name; install the ones you need:
 

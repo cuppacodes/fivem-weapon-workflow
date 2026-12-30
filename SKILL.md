@@ -1,6 +1,6 @@
 ---
 name: fivem-weapon-workflow
-description: Build or fix add-on weapons for FiveM / GTA V Enhanced the way Rockstar builds theirs - a skinned .ydr on the game's weapon skeleton, bones at the positions the vanilla clips write, palette tints, separate magazine / scope / barrel / stock components, patterned skins, box collision, the four weapon metas, the audio chain (dat151 / dat54 / awc) and packaging. Includes CodeWalker tools that dump any vanilla weapon (ydr, ytd, ycd clips, metas, audio) to check against, texture and normal map notes, a legal checklist for a real-gun-inspired weapon and a symptom table. Use when making or fixing a FiveM weapon (model, textures, tints, attachments, camo, sound, reload / fire animations, weapon metas, weapon wheel, ammo, component pool crash) or when unsure how Rockstar does something on their guns; dump vanilla instead of guessing.
+description: Build or fix add-on weapons for FiveM / GTA V Enhanced the way Rockstar builds theirs - a skinned .ydr on the game's weapon skeleton, bones at the positions the vanilla clips write, palette tints, separate magazine / scope / barrel / stock components, patterned skins, box collision, the four weapon metas and packaging. Includes CodeWalker tools that dump any vanilla weapon (ydr, ytd, ycd clips, metas, audio) to check against, texture and normal map notes, a legal checklist for a real-gun-inspired weapon and a symptom table. Use when making or fixing a FiveM weapon (model, textures, tints, attachments, camo, reload / fire animations, weapon metas, weapon wheel, ammo, component pool crash) or when unsure how Rockstar does something on their guns; dump vanilla instead of guessing.
 ---
 
 # FiveM weapon workflow
@@ -14,7 +14,7 @@ deviate only for a measured reason. **Test in game once, when the weapon already
 early in-game tests of a grey box are wasted restarts.
 
 Companion skills: `blender` (Blender 5 + Sollumz facts), `fivem-prop-workflow` (mapscan, ydr/ytd/ytyp basics, Alchemist),
-`fivem-vehicle-workflow` (same "check vanilla" method, audio file formats), `fivem-local-harness` (drive the game for the
+`fivem-vehicle-workflow` (same "check vanilla" method), `fivem-local-harness` (drive the game for the
 one test), `repo-licensing` (before publishing), and `stop-check` (exit gate).
 For reusable custom parts, use the `asset-library` skill (if installed).
 
@@ -56,7 +56,7 @@ The following skin recipe is **unverified in game**:
    Check the look ([modelling and texture notes](references/model-and-texture.md)) before anything else: a preview that reads as a toy is not ready.
 5. **Export** with Sollumz (2.9.1 checked): it writes GEN8 (`stream/`) and GEN9 (`stream_enhanced/`) natively, no Alchemist.
 6. **Metas**: clone the vanilla entries and change values; **animations**: reuse the vanilla clip sets (below).
-7. **Audio**: ItemAudioSettings -> WeaponSettings -> sounds -> awc (below).
+7. For custom firing, handling and reload audio, use `sound-design`. See [weapon sound setup](#audio-chain-measured).
 8. **Verify and hand back.** Install with the [FiveM harness](../fivem-local-harness/SKILL.md) and cold-join.
    Record the checks and screenshot paths. Rerun affected checks after any fix. Remove test resources and quit the
    game. Run `review-gate` (if installed) and `stop-check` (if installed). Send the gate results
@@ -255,13 +255,7 @@ fxmanifest: `WEAPONINFO_FILE`, `WEAPONCOMPONENTSINFO_FILE`, `WEAPON_METADATA_FIL
 
 ## Audio chain (measured)
 
-`AUDIO_ITEM_X` (dat151 `ItemAudioSettings`: category `player` -> player settings, an npc category hash and a fallback ->
-npc settings) -> `WeaponSettings` cloned from `w_rfl_assault_player` / `_npc` with `FireSound`, `SuppressedFireSound`,
-`AutoSound` replaced -> a `RetriggeredOverlappedSound` (delay = fire interval) -> `MultitrackSound` -> `RandomizedSound`
--> `SimpleSound`s in a wave container `dlc_x/x.awc` named in the dat54 `ContainerPaths` (`DLC_X\x`). Reload, rattle,
-pickup and impact keep vanilla sounds. Version 67865932 for dat151 and dat54. CodeWalker's `XmlRel` / `XmlAwc` build the
-files from XML. Read the built rel back to check it. Wave: mono PCM16 44.1 kHz
-synthesised with numpy (gas puff, thump, action clacks, room tail, 4 variations).
+Match `weapons.meta` `Audio` to the Dat151 `ItemAudioSettings`. Follow [sound-design for weapon routing](https://github.com/cuppacodes/sound-design/blob/main/references/fivem.md#weapons) and [Foley and reload timing](https://github.com/cuppacodes/sound-design/blob/main/references/vehicles-weapons.md#bow-release-and-reload).
 
 ## Packaging
 
@@ -291,7 +285,7 @@ normal and unrelated. Keep each file under 16 MiB.
 | white / grey model, no tint | palette ytd missing, diffuse alpha not set, `Color 1` / `UVMap 0` missing |
 | model sideways or huge | frame: +X forward, +Z up, metres |
 | left hand floats | `Gun_GripL` / `WAPGrip` moved, or `LeftHandIkOffset` not tuned |
-| no shot sound / vanilla sound | `Audio` hash mismatch, awc container path, wavepack data_file |
+| no shot sound / vanilla sound | [Check the weapon sound setup](#audio-chain-measured) |
 | edges, lettering or slanted shadows look wavy | no supersampling; AO baked in blocks (see [modelling and texture notes](references/model-and-texture.md)) |
 | a ydr 3 MiB big | textures embedded: `embedded = False` and ship a ytd |
 | join crash, `Pool Full, Size == 470` | component pool: `increase_pool_size "CWeaponComponentInfo" 2048` |
